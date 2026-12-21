@@ -24,7 +24,7 @@ Set `--radius`, `--radius-sm`, `--radius-md`, `--radius-lg`, and `--radius-xl` t
 Alternative considered: override `border-radius` globally with `* { border-radius: 0 }`. Rejected because it hides leftover `rounded-*` classes and makes the next component copy the old style back in.
 
 ### Self-host Geist Sans and Geist Mono
-Add the Geist Sans and Geist Mono font files under `src/assets/fonts/`, declare them with `@font-face` in `src/app.css`, and set the document font to Geist Sans. Map the monospace theme font to Geist Mono so any later mono text stays in the Geist family. Include the font license with the files. Vite bundles those assets into both the Tauri build and the static web build.
+Add the Geist Sans and Geist Mono font files under `public/fonts/`, declare them with `@font-face` in `src/app.css` using root URLs, and set the document font to Geist Sans. Root URLs are required because this Vite dev server injects imported CSS without rewriting relative font paths. Map the monospace theme font to Geist Mono so any later mono text stays in the Geist family. Include the font license with the files. Vite bundles those assets into both the Tauri build and the static web build.
 
 Alternative considered: the `geist` npm package or a font CDN. The package is aimed at Next.js, and a CDN fails offline and inside a locked-down Tauri or Portainer network. Fontsource would also self-host, but vendored files keep the font choice explicit and avoid a new runtime dependency.
 
