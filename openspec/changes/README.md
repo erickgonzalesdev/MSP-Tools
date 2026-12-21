@@ -1,15 +1,26 @@
 # OpenSpec changes
 
-Active change proposals live here as subfolders.
+## Ready to implement
 
-When a change is complete, archive it under `archive/`.
+**`initial-noc-dashboard/`** — first usable Altec NOC dashboard.
 
-Example:
+Tell your coding assistant:
+
+> Implement the OpenSpec change `initial-noc-dashboard`. Read `openspec/changes/initial-noc-dashboard/` and the reference HTML, then work through `tasks.md`.
+
+Or use the OpenSpec command if you ran `openspec init`:
+
 ```
-openspec/changes/
-  add-network-filters/
-    proposal.md
-    specs/
-    design.md
-    tasks.md
+/opsx:apply initial-noc-dashboard
 ```
+
+## Structure
+
+Each change folder contains:
+
+- `proposal.md` — why and what
+- `design.md` — technical approach
+- `tasks.md` — checklist
+- `specs/` — delta requirements
+
+When a change is done, archive it under `archive/`.
