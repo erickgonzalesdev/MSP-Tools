@@ -24,7 +24,7 @@
 	{#each tiles as tile (tile.id)}
 		{@const zone = zoneFor(tile)}
 		{@const stat = zone.stats.find((item) => item.label === tile.stat)}
-		<div class="bg-card rounded-xl border p-5">
+		<div class="bg-card border p-5">
 			<div class="text-muted-foreground text-sm font-medium tracking-wide uppercase">
 				{tile.title}
 			</div>

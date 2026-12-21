@@ -31,7 +31,7 @@
 		{#if !zone.loading && !zone.error}
 			<div class="grid grid-cols-2 gap-3">
 				{#each zone.stats as stat (stat.label)}
-					<div class="rounded-md border p-3">
+					<div class="border p-3">
 						<div class="text-muted-foreground text-xs">{stat.label}</div>
 						<div class="text-2xl font-semibold {toneClass(stat.tone)}">{stat.value}</div>
 					</div>

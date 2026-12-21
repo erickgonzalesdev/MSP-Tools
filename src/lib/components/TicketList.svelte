@@ -11,7 +11,7 @@
 	{:else}
 		<ul class="max-h-56 space-y-2 overflow-auto pr-1">
 			{#each tickets as ticket (ticket.id)}
-				<li class="rounded-md border px-3 py-2 text-sm">
+				<li class="border px-3 py-2 text-sm">
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0">
 							<div class="truncate font-medium">{ticket.summary}</div>

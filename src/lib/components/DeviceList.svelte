@@ -18,7 +18,7 @@
 	{:else}
 		<ul class="max-h-56 space-y-2 overflow-auto pr-1">
 			{#each devices as device (device.id)}
-				<li class="flex items-start justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+				<li class="flex items-start justify-between gap-3 border px-3 py-2 text-sm">
 					<div class="min-w-0">
 						<div class="truncate font-medium">{device.name}</div>
 						<div class="text-muted-foreground truncate text-xs">
