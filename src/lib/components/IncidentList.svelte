@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { capList, sortIncidents } from '$lib/lists';
 	import type { SecurityIncident } from '$lib/types';
 
 	let { incidents }: { incidents: SecurityIncident[] } = $props();
+
+	const capped = $derived(capList(sortIncidents(incidents)));
 
 	function severityClass(severity: string | undefined): string {
 		const value = severity?.toLowerCase();
@@ -18,8 +21,8 @@
 	{#if incidents.length === 0}
 		<p class="text-muted-foreground text-sm">No open incidents.</p>
 	{:else}
-		<ul class="max-h-56 space-y-2 overflow-auto pr-1">
-			{#each incidents as incident (incident.id)}
+		<ul class="space-y-2">
+			{#each capped.items as incident (incident.id)}
 				<li class="border px-3 py-2 text-sm">
 					<div class="truncate font-medium">{incident.summary}</div>
 					<div class="text-muted-foreground mt-1 flex justify-between gap-3 text-xs">
@@ -31,5 +34,10 @@
 				</li>
 			{/each}
 		</ul>
+		{#if capped.remaining > 0}
+			<p class="text-muted-foreground mt-2 text-xs">
+				{capped.remaining} more matching incident{capped.remaining === 1 ? '' : 's'}
+			</p>
+		{/if}
 	{/if}
 </div>

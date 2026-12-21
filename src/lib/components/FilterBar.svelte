@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-
 	let {
 		clients,
 		statuses,
@@ -16,35 +14,42 @@
 		onClient: (client: string | null) => void;
 		onStatus: (status: string | null) => void;
 	} = $props();
+
+	const selectClass =
+		'border-input bg-background text-foreground h-9 min-w-48 border px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
 </script>
 
-<div class="flex max-h-36 flex-col gap-2 overflow-auto pr-1">
-	<div class="flex flex-wrap gap-2">
-		<Button
-			size="sm"
-			variant={clientFilter === null ? 'default' : 'outline'}
-			onclick={() => onClient(null)}>All clients</Button
+<div class="flex flex-wrap items-end gap-3">
+	<label class="flex flex-col gap-1 text-sm">
+		<span class="text-muted-foreground">Client</span>
+		<select
+			class={selectClass}
+			value={clientFilter ?? ''}
+			onchange={(event) => {
+				const value = (event.currentTarget as HTMLSelectElement).value;
+				onClient(value === '' ? null : value);
+			}}
 		>
-		{#each clients as client (client)}
-			<Button
-				size="sm"
-				variant={clientFilter === client ? 'default' : 'outline'}
-				onclick={() => onClient(clientFilter === client ? null : client)}>{client}</Button
-			>
-		{/each}
-	</div>
-	<div class="flex flex-wrap gap-2">
-		<Button
-			size="sm"
-			variant={statusFilter === null ? 'secondary' : 'outline'}
-			onclick={() => onStatus(null)}>All statuses</Button
+			<option value="">All clients</option>
+			{#each clients as client (client)}
+				<option value={client}>{client}</option>
+			{/each}
+		</select>
+	</label>
+	<label class="flex flex-col gap-1 text-sm">
+		<span class="text-muted-foreground">Status</span>
+		<select
+			class={selectClass}
+			value={statusFilter ?? ''}
+			onchange={(event) => {
+				const value = (event.currentTarget as HTMLSelectElement).value;
+				onStatus(value === '' ? null : value);
+			}}
 		>
-		{#each statuses as status (status)}
-			<Button
-				size="sm"
-				variant={statusFilter === status ? 'secondary' : 'outline'}
-				onclick={() => onStatus(statusFilter === status ? null : status)}>{status}</Button
-			>
-		{/each}
-	</div>
+			<option value="">All statuses</option>
+			{#each statuses as status (status)}
+				<option value={status}>{status}</option>
+			{/each}
+		</select>
+	</label>
 </div>
