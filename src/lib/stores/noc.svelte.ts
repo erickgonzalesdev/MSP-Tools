@@ -1,129 +1,391 @@
-// Simple Svelte 5 rune store for NOC data.
-// Polls the Worker endpoints and keeps zone state.
+// NOC dashboard state: poll Workers, parse payloads, and expose filtered zone views.
 
+import { canonicalClient, inactiveClientSet, isInactiveClient } from '$lib/clients';
 import { ENDPOINTS, POLL_MS } from '$lib/endpoints';
-import type { ZoneState, Device, Ticket } from '$lib/types';
+import {
+	mergeNetwork,
+	parseCipp,
+	parseHalo,
+	parseHuntress,
+	parseNetworkOrg,
+	parseNinja,
+	parsePax8
+} from '$lib/parse';
+import type {
+	BusinessSnapshot,
+	NetworkSnapshot,
+	SecuritySnapshot,
+	TicketSnapshot,
+	ZoneState,
+	ZoneStats
+} from '$lib/types';
 
 function emptyZone(): ZoneState {
-  return { loading: true, stats: [] };
+	return { loading: true, stats: [] };
 }
 
 class NocStore {
-  network = $state<ZoneState>(emptyZone());
-  tickets = $state<ZoneState>(emptyZone());
-  security = $state<ZoneState>(emptyZone());
-  business = $state<ZoneState>(emptyZone());
+	network = $state.raw<ZoneState>(emptyZone());
+	tickets = $state.raw<ZoneState>(emptyZone());
+	security = $state.raw<ZoneState>(emptyZone());
+	business = $state.raw<ZoneState>(emptyZone());
 
-  private timer: ReturnType<typeof setInterval> | null = null;
+	clientFilter = $state<string | null>(null);
+	statusFilter = $state<string | null>(null);
+	paused = $state(false);
+	lastPoll = $state<string | null>(null);
 
-  start() {
-    this.pollAll();
-    this.timer = setInterval(() => this.pollAll(), POLL_MS);
-  }
+	private networkSnap = $state.raw<NetworkSnapshot | null>(null);
+	private ticketSnap = $state.raw<TicketSnapshot | null>(null);
+	private securitySnap = $state.raw<SecuritySnapshot | null>(null);
+	private businessSnap = $state.raw<BusinessSnapshot | null>(null);
+	private inactive = $state.raw<Set<string>>(inactiveClientSet());
+	private timer: ReturnType<typeof setInterval> | null = null;
 
-  stop() {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
-  }
+	clients = $derived.by(() => {
+		const names: string[] = [];
+		const seen: string[] = [];
+		const add = (name: string) => {
+			const canonical = canonicalClient(name);
+			const key = canonical.toLowerCase();
+			if (!seen.includes(key)) {
+				seen.push(key);
+				names.push(canonical);
+			}
+		};
+		for (const row of this.networkSnap?.rollups ?? []) add(row.client);
+		for (const ticket of this.ticketSnap?.tickets ?? []) add(ticket.client);
+		for (const incident of this.securitySnap?.incidents ?? []) add(incident.client);
+		for (const renewal of this.businessSnap?.renewals ?? []) add(renewal.client);
+		return names
+			.filter((name) => name !== 'Unknown' && !isInactiveClient(name, this.inactive))
+			.sort((a, b) => a.localeCompare(b));
+	});
 
-  async pollAll() {
-    await Promise.all([
-      this.pollNetwork(),
-      this.pollTickets(),
-      this.pollSecurity(),
-      this.pollBusiness(),
-    ]);
-  }
+	statuses = $derived.by(() => {
+		const names: string[] = [];
+		const add = (name: string) => {
+			if (!names.includes(name)) names.push(name);
+		};
+		for (const device of this.networkSnap?.devices ?? []) add(device.status);
+		for (const ticket of this.ticketSnap?.tickets ?? []) {
+			if (ticket.status) add(ticket.status);
+		}
+		for (const incident of this.securitySnap?.incidents ?? []) {
+			if (incident.severity) add(incident.severity);
+		}
+		if ((this.ticketSnap?.tickets ?? []).some((ticket) => ticket.overdue)) add('overdue');
+		return names.sort((a, b) => a.localeCompare(b));
+	});
 
-  private async fetchJson(url: string): Promise<unknown> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-    return res.json();
-  }
+	start() {
+		void this.pollAll();
+		if (this.timer) return;
+		this.timer = setInterval(() => {
+			if (!this.paused) void this.pollAll();
+		}, POLL_MS);
+	}
 
-  private async pollNetwork() {
-    try {
-      const [ninja, meraki, peplink, unifi] = await Promise.all([
-        this.fetchJson(ENDPOINTS.ninja).catch(() => null),
-        this.fetchJson(ENDPOINTS.meraki).catch(() => null),
-        this.fetchJson(ENDPOINTS.peplink).catch(() => null),
-        this.fetchJson(ENDPOINTS.unifi).catch(() => null),
-      ]);
+	stop() {
+		if (this.timer) clearInterval(this.timer);
+		this.timer = null;
+	}
 
-      // Placeholder parsing — replace with real shape from the Workers.
-      const devices: Device[] = [];
-      const online = devices.filter((d) => d.status === 'online').length;
-      const offline = devices.filter((d) => d.status === 'offline').length;
+	pause() {
+		this.paused = true;
+	}
 
-      this.network = {
-        loading: false,
-        stats: [
-          { label: 'Online', value: online, tone: 'ok' },
-          { label: 'Offline', value: offline, tone: offline > 0 ? 'critical' : 'ok' },
-        ],
-        devices,
-        raw: { ninja, meraki, peplink, unifi },
-      };
-    } catch (e) {
-      this.network = { loading: false, error: String(e), stats: [] };
-    }
-  }
+	resume() {
+		this.paused = false;
+		void this.pollAll();
+	}
 
-  private async pollTickets() {
-    try {
-      const halo = await this.fetchJson(ENDPOINTS.halo);
-      const tickets: Ticket[] = [];
+	setClientFilter(client: string | null) {
+		this.clientFilter = client;
+		this.publish();
+	}
 
-      this.tickets = {
-        loading: false,
-        stats: [
-          { label: 'Open', value: tickets.length },
-          { label: 'Overdue', value: tickets.filter((t) => t.overdue).length, tone: 'warn' },
-        ],
-        tickets,
-        raw: halo,
-      };
-    } catch (e) {
-      this.tickets = { loading: false, error: String(e), stats: [] };
-    }
-  }
+	setStatusFilter(status: string | null) {
+		this.statusFilter = status;
+		this.publish();
+	}
 
-  private async pollSecurity() {
-    try {
-      const [cipp, huntress] = await Promise.all([
-        this.fetchJson(ENDPOINTS.cipp).catch(() => null),
-        this.fetchJson(ENDPOINTS.huntress).catch(() => null),
-      ]);
+	async pollAll() {
+		await Promise.all([
+			this.pollNetwork(),
+			this.pollTickets(),
+			this.pollSecurity(),
+			this.pollBusiness()
+		]);
+		this.lastPoll = new Date().toISOString();
+		this.publish();
+	}
 
-      this.security = {
-        loading: false,
-        stats: [
-          { label: 'Secure Score', value: '—' },
-          { label: 'Incidents', value: 0 },
-        ],
-        raw: { cipp, huntress },
-      };
-    } catch (e) {
-      this.security = { loading: false, error: String(e), stats: [] };
-    }
-  }
+	private async fetchJson(url: string): Promise<unknown> {
+		const res = await fetch(url);
+		if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+		const text = await res.text();
+		try {
+			return JSON.parse(text) as unknown;
+		} catch {
+			throw new Error('Response was not JSON');
+		}
+	}
 
-  private async pollBusiness() {
-    try {
-      const pax8 = await this.fetchJson(ENDPOINTS.pax8);
+	private async pollNetwork() {
+		const [ninja, meraki, peplink, unifi] = await Promise.all([
+			this.fetchJson(ENDPOINTS.ninja).catch(() => null),
+			this.fetchJson(ENDPOINTS.meraki).catch(() => null),
+			this.fetchJson(ENDPOINTS.peplink).catch(() => null),
+			this.fetchJson(ENDPOINTS.unifi).catch(() => null)
+		]);
 
-      this.business = {
-        loading: false,
-        stats: [
-          { label: 'Renewals', value: '—' },
-          { label: 'Licenses', value: '—' },
-        ],
-        raw: pax8,
-      };
-    } catch (e) {
-      this.business = { loading: false, error: String(e), stats: [] };
-    }
-  }
+		if (!ninja && !meraki && !peplink && !unifi) {
+			this.network = { loading: false, error: 'Network endpoints unavailable', stats: [] };
+			this.networkSnap = null;
+			return;
+		}
+
+		const notes: string[] = [];
+		if (!ninja) notes.push('NinjaRMM unavailable');
+		if (!meraki) notes.push('Meraki unavailable');
+		if (!peplink) notes.push('Peplink unavailable');
+		if (!unifi) notes.push('UniFi unavailable');
+
+		const merged = mergeNetwork([
+			ninja ? parseNinja(ninja) : null,
+			meraki ? parseNetworkOrg(meraki, 'meraki') : null,
+			peplink ? parseNetworkOrg(peplink, 'peplink') : null,
+			unifi ? parseNetworkOrg(unifi, 'unifi') : null
+		]);
+		merged.notes = [...notes, ...merged.notes];
+		this.networkSnap = merged;
+	}
+
+	private async pollTickets() {
+		try {
+			const halo = parseHalo(await this.fetchJson(ENDPOINTS.halo));
+			this.inactive = inactiveClientSet(halo.inactiveClients);
+			this.ticketSnap = halo;
+		} catch (error) {
+			this.ticketSnap = null;
+			this.tickets = { loading: false, error: String(error), stats: [] };
+		}
+	}
+
+	private async pollSecurity() {
+		const [cipp, incidents, organizations] = await Promise.all([
+			this.fetchJson(ENDPOINTS.cipp).catch(() => null),
+			this.fetchJson(ENDPOINTS.huntressIncidents).catch(() => null),
+			this.fetchJson(ENDPOINTS.huntressOrganizations).catch(() => null)
+		]);
+
+		if (!cipp && !incidents) {
+			this.securitySnap = null;
+			this.security = { loading: false, error: 'Security endpoints unavailable', stats: [] };
+			return;
+		}
+
+		const cippPart = cipp
+			? parseCipp(cipp)
+			: {
+					secureScore: null,
+					mfaPercent: null,
+					lowScoreTenants: 0,
+					noAccess: 0,
+					notes: ['CIPP unavailable']
+				};
+		const huntressPart = incidents
+			? parseHuntress(incidents, organizations)
+			: { incidents: [], openIncidents: 0, criticalIncidents: 0 };
+
+		this.securitySnap = {
+			...cippPart,
+			...huntressPart,
+			notes: [...cippPart.notes, ...(incidents ? [] : ['Huntress unavailable'])]
+		};
+	}
+
+	private async pollBusiness() {
+		try {
+			const [companies, subscriptions] = await Promise.all([
+				this.fetchJson(ENDPOINTS.pax8Companies),
+				this.fetchJson(ENDPOINTS.pax8Subscriptions)
+			]);
+			this.businessSnap = parsePax8(companies, subscriptions);
+		} catch (error) {
+			this.businessSnap = null;
+			this.business = { loading: false, error: String(error), stats: [] };
+		}
+	}
+
+	private publish() {
+		if (this.networkSnap) this.network = this.networkView(this.networkSnap);
+		if (this.ticketSnap) this.tickets = this.ticketView(this.ticketSnap);
+		if (this.securitySnap) this.security = this.securityView(this.securitySnap);
+		if (this.businessSnap) this.business = this.businessView(this.businessSnap);
+	}
+
+	private matchesClient(client: string): boolean {
+		if (isInactiveClient(client, this.inactive)) return false;
+		if (!this.clientFilter) return true;
+		return canonicalClient(client) === canonicalClient(this.clientFilter);
+	}
+
+	private matchesDeviceStatus(status: string): boolean {
+		if (!this.statusFilter) return true;
+		if (!['online', 'offline', 'warning', 'unknown'].includes(this.statusFilter)) return true;
+		return status === this.statusFilter;
+	}
+
+	private matchesTicketStatus(ticket: { status?: string; overdue?: boolean }): boolean {
+		if (!this.statusFilter) return true;
+		const ticketStatuses = (this.ticketSnap?.tickets ?? []).flatMap((row) =>
+			row.status ? [row.status] : []
+		);
+		if (this.statusFilter === 'overdue') return Boolean(ticket.overdue);
+		if (!ticketStatuses.includes(this.statusFilter)) return true;
+		return ticket.status === this.statusFilter;
+	}
+
+	private matchesIncidentStatus(incident: { severity?: string; status?: string }): boolean {
+		if (!this.statusFilter) return true;
+		const incidentStatuses = (this.securitySnap?.incidents ?? []).flatMap((row) =>
+			[row.severity, row.status].filter((value): value is string => Boolean(value))
+		);
+		if (!incidentStatuses.includes(this.statusFilter)) return true;
+		return incident.severity === this.statusFilter || incident.status === this.statusFilter;
+	}
+
+	private networkView(snapshot: NetworkSnapshot): ZoneState {
+		const devices = snapshot.devices.filter((device) => {
+			if (!this.matchesClient(device.client)) return false;
+			return this.matchesDeviceStatus(device.status);
+		});
+		const rollups = snapshot.rollups.filter((row) => this.matchesClient(row.client));
+		const deviceStatusActive =
+			this.statusFilter !== null &&
+			['online', 'offline', 'warning', 'unknown'].includes(this.statusFilter);
+		const online = rollups.reduce((sum, row) => sum + row.online, 0);
+		const offline = rollups.reduce((sum, row) => sum + row.offline, 0);
+		const warning = rollups.reduce((sum, row) => sum + row.warning, 0);
+		const stats: ZoneStats[] = [
+			{
+				label: 'Online',
+				value: deviceStatusActive && this.statusFilter !== 'online' ? 0 : online,
+				tone: 'ok'
+			},
+			{
+				label: 'Offline',
+				value: deviceStatusActive && this.statusFilter !== 'offline' ? 0 : offline,
+				tone:
+					(!deviceStatusActive || this.statusFilter === 'offline') && offline > 0
+						? 'critical'
+						: 'ok'
+			},
+			{
+				label: 'Warning',
+				value: deviceStatusActive && this.statusFilter !== 'warning' ? 0 : warning,
+				tone:
+					(!deviceStatusActive || this.statusFilter === 'warning') && warning > 0 ? 'warn' : 'ok'
+			}
+		];
+		return {
+			loading: false,
+			stats,
+			devices,
+			notes: snapshot.notes,
+			updated: snapshot.updated
+		};
+	}
+
+	private ticketView(snapshot: TicketSnapshot): ZoneState {
+		const tickets = snapshot.tickets.filter((ticket) => {
+			if (!this.matchesClient(ticket.client)) return false;
+			return this.matchesTicketStatus(ticket);
+		});
+		const ticketStatusActive =
+			this.statusFilter === 'overdue' ||
+			(this.statusFilter !== null &&
+				snapshot.tickets.some((ticket) => ticket.status === this.statusFilter));
+		const filtered = Boolean(this.clientFilter || ticketStatusActive);
+		const unassigned = tickets.filter((ticket) => !ticket.agent).length;
+		const waitingOnUs = tickets.filter((ticket) => !ticket.waitingOnClient).length;
+		return {
+			loading: false,
+			stats: [
+				{ label: 'Open', value: filtered ? tickets.length : snapshot.open },
+				{
+					label: 'Overdue',
+					value: filtered ? tickets.filter((ticket) => ticket.overdue).length : snapshot.overdue,
+					tone: (filtered ? tickets.some((ticket) => ticket.overdue) : snapshot.overdue > 0)
+						? 'critical'
+						: 'ok'
+				},
+				{
+					label: 'Unassigned',
+					value: filtered ? unassigned : snapshot.unassigned,
+					tone: (filtered ? unassigned : snapshot.unassigned) > 0 ? 'warn' : 'ok'
+				},
+				{ label: 'Waiting on us', value: filtered ? waitingOnUs : snapshot.waitingOnUs }
+			],
+			tickets,
+			updated: snapshot.updated
+		};
+	}
+
+	private securityView(snapshot: SecuritySnapshot): ZoneState {
+		const incidents = snapshot.incidents.filter((incident) => {
+			if (!this.matchesClient(incident.client)) return false;
+			return this.matchesIncidentStatus(incident);
+		});
+		const score = snapshot.secureScore;
+		return {
+			loading: false,
+			stats: [
+				{
+					label: 'Secure Score',
+					value: score ?? '—',
+					tone: score === null ? 'neutral' : score < 50 ? 'critical' : score < 70 ? 'warn' : 'ok'
+				},
+				{
+					label: 'MFA',
+					value: snapshot.mfaPercent === null ? '—' : `${snapshot.mfaPercent}%`,
+					tone: snapshot.mfaPercent === null ? 'neutral' : snapshot.mfaPercent < 70 ? 'warn' : 'ok'
+				},
+				{
+					label: 'Open incidents',
+					value: incidents.length,
+					tone: snapshot.openIncidents > 0 ? 'warn' : 'ok'
+				},
+				{
+					label: 'Critical / high',
+					value: snapshot.criticalIncidents,
+					tone: snapshot.criticalIncidents > 0 ? 'critical' : 'ok'
+				}
+			],
+			incidents,
+			notes: snapshot.notes,
+			updated: snapshot.updated
+		};
+	}
+
+	private businessView(snapshot: BusinessSnapshot): ZoneState {
+		const renewals = snapshot.renewals.filter((renewal) => this.matchesClient(renewal.client));
+		return {
+			loading: false,
+			stats: [
+				{ label: 'Companies', value: snapshot.companies },
+				{ label: 'Licenses', value: snapshot.licenses },
+				{
+					label: 'Renewals ≤45d',
+					value: renewals.length,
+					tone: renewals.some((renewal) => renewal.daysUntil <= 14) ? 'warn' : 'ok'
+				}
+			],
+			renewals
+		};
+	}
 }
 
 export const noc = new NocStore();
