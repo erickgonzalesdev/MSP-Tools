@@ -1,73 +1,41 @@
-# Tauri 2 Svelte 5 Shadcn
+# Altec Network Operations Center
 
-Simple boilerplate for Tauri 2 with Svelte 5 (and shadcn-svelte).
+Custom MSP NOC dashboard built on the [tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) template.
 
-## Requirements
+## Goal
 
-In order to run this boilerplate, you need to install Node (via nvm) and Rust. If you are on Windows I also recommend installing MSVC before the other dependencies (make sure to check the "Desktop development with C++" workload).
+Recreate the existing single-file HTML dashboard as a proper Svelte 5 + shadcn application that can run:
 
-Some useful links:
+- As a **Windows desktop installable** (via Tauri)
+- As a **web app** served from Portainer (static Svelte build)
 
-- https://github.com/coreybutler/nvm-windows/releases (Windows: pick the nvm installer)
-- https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating (Linux: run `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash`)
-- https://www.rust-lang.org/tools/install
-- https://visualstudio.microsoft.com/vs/community/
+## Reference
 
-## Setup
+The original working dashboard is in `reference/altec-noc-original.html`. It polls Cloudflare Workers for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four zones (Network, Tickets & SLA, Security, Business).
 
-1. Click the "Use this template" button on GitHub.
-2. Clone your newly created repository:
-   ```
-   git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git
-   cd YOUR_REPOSITORY_NAME
-   ```
-3. Install dependencies:
-   ```
-   npm i
-   ```
+## Dev
 
-This template uses npm as its package manager. Keep `package-lock.json` committed and use `npm ci` for reproducible installs in automation.
-
-## Useful commands
-
-### Start dev server
-
-```
+```bash
+npm i
 npm run tauri dev
 ```
 
-### Build executable
+## Windows installable
 
-```
+The template already includes CI for Windows/Linux/macOS builds. Push to trigger the workflow, or run locally:
+
+```bash
 npm run tauri build
 ```
 
-### Add shadcn-svelte component
+## Portainer (web)
 
+```bash
+docker compose up -d --build
 ```
-npx shadcn-svelte@next add <component>
-```
 
-Replace `<component>` with the name of the component you want to add (e.g., button, card, dialog). You can find the full list of available components at https://next.shadcn-svelte.com/docs/components.
+Then open `http://localhost:8080`.
 
-## Other links
+## Template origin
 
-### Svelte 5
-
-https://svelte.dev/docs
-
-### Tauri 2
-
-https://tauri.app/start/
-
-### shadcn-svelte
-
-https://next.shadcn-svelte.com/
-
-## Versioning
-
-This project follows [Semantic Versioning 2.0.0](https://semver.org/). Incompatible changes to the template's documented APIs or integration patterns require a major release, backward-compatible capabilities use a minor release, and backward-compatible fixes use a patch release.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Forked from https://github.com/alysonhower/tauri2-svelte5-shadcn

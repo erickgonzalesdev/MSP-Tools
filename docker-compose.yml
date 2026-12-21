@@ -1,0 +1,8 @@
+version: "3.8"
+services:
+  altec-noc:
+    build: .
+    container_name: altec-noc
+    ports:
+      - "8080:80"
+    restart: unless-stopped
