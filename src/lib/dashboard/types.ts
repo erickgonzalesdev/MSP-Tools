@@ -1,12 +1,12 @@
 export type PageId = 'classic' | 'wallboard';
 export type ZoneId = 'network' | 'tickets' | 'security' | 'business';
-export type TileKind = 'zone' | 'kpi';
+export type TileKind = 'zone' | 'kpi' | 'media';
 
 export interface DashboardTile {
 	id: string;
 	title: string;
 	kind: TileKind;
-	zone: ZoneId;
+	zone?: ZoneId;
 	stat?: string;
 	visible: boolean;
 }
@@ -32,3 +32,4 @@ export interface DashboardDocument {
 
 export const STORAGE_KEY = 'altec-noc-dashboard';
 export const MAX_LOGO_BYTES = 200_000;
+export const NOW_PLAYING_TILE_ID = 'media-now-playing';

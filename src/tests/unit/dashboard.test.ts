@@ -12,8 +12,10 @@ describe('dashboard pages', () => {
 			'zone-network',
 			'zone-tickets',
 			'zone-security',
-			'zone-business'
+			'zone-business',
+			'media-now-playing'
 		]);
+		expect(pages.wallboard.tiles.some((tile) => tile.id === 'media-now-playing')).toBe(true);
 		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Online')).toBe(true);
 		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Open')).toBe(true);
 		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Secure Score')).toBe(true);
@@ -57,7 +59,8 @@ describe('dashboard branding and editing', () => {
 		expect(dashboard.visibleTiles.map((tile) => tile.id)).toEqual([
 			'zone-network',
 			'zone-security',
-			'zone-tickets'
+			'zone-tickets',
+			'media-now-playing'
 		]);
 
 		dashboard.doc = defaultDocument();
@@ -66,12 +69,14 @@ describe('dashboard branding and editing', () => {
 			'zone-network',
 			'zone-security',
 			'zone-tickets',
-			'zone-business'
+			'zone-business',
+			'media-now-playing'
 		]);
 		expect(dashboard.visibleTiles.map((tile) => tile.id)).toEqual([
 			'zone-network',
 			'zone-security',
-			'zone-tickets'
+			'zone-tickets',
+			'media-now-playing'
 		]);
 		expect(localStorage.getItem(STORAGE_KEY)).toContain('zone-security');
 	});
@@ -100,5 +105,16 @@ describe('dashboard branding and editing', () => {
 	it('rejects an invalid import document', () => {
 		expect(parseDocument({ version: 2 })).toBeNull();
 		expect(dashboard.importJson('{"nope":true}')).toBe(false);
+	});
+
+	it('adds the now-playing tile to a saved layout that does not have one', () => {
+		const saved = defaultDocument();
+		saved.pages.classic.tiles = saved.pages.classic.tiles.filter((tile) => tile.kind !== 'media');
+		saved.pages.wallboard.tiles = saved.pages.wallboard.tiles.filter(
+			(tile) => tile.kind !== 'media'
+		);
+		const parsed = parseDocument(saved);
+		expect(parsed?.pages.classic.tiles.at(-1)?.id).toBe('media-now-playing');
+		expect(parsed?.pages.wallboard.tiles.at(-1)?.id).toBe('media-now-playing');
 	});
 });

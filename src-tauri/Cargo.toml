@@ -27,3 +27,9 @@ thiserror = "2.0.18"
 
 [dev-dependencies]
 tempfile = "3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5.12.0", default-features = false, features = ["async-io", "blocking-api"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.61.3", features = ["Media_Control", "Foundation", "Foundation_Collections", "Win32_System_Com"] }
