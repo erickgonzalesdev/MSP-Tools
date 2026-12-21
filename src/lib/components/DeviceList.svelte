@@ -2,9 +2,9 @@
 	import { capList, sortDevices } from '$lib/lists';
 	import type { Device } from '$lib/types';
 
-	let { devices }: { devices: Device[] } = $props();
+	let { devices, limit = 8 }: { devices: Device[]; limit?: number } = $props();
 
-	const capped = $derived(capList(sortDevices(devices)));
+	const capped = $derived(capList(sortDevices(devices), limit));
 
 	function statusClass(status: Device['status']): string {
 		if (status === 'online') return 'text-emerald-400';
@@ -26,6 +26,9 @@
 						<div class="truncate font-medium">{device.name}</div>
 						<div class="text-muted-foreground truncate text-xs">
 							{device.client} · {device.source}{device.role ? ` · ${device.role}` : ''}
+							{#if device.lastContact}
+								· last seen {new Date(device.lastContact).toLocaleString()}
+							{/if}
 						</div>
 					</div>
 					<span class="shrink-0 text-xs font-medium uppercase {statusClass(device.status)}"

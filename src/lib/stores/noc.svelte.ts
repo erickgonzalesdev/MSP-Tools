@@ -192,7 +192,11 @@ class NocStore {
 					secureScore: null,
 					mfaPercent: null,
 					lowScoreTenants: 0,
+					lowScoreRows: [],
+					lowMfaTenants: 0,
+					lowMfaRows: [],
 					noAccess: 0,
+					noAccessRows: [],
 					notes: ['CIPP unavailable']
 				};
 		const huntressPart = incidents
@@ -269,6 +273,7 @@ class NocStore {
 		const online = rollups.reduce((sum, row) => sum + row.online, 0);
 		const offline = rollups.reduce((sum, row) => sum + row.offline, 0);
 		const warning = rollups.reduce((sum, row) => sum + row.warning, 0);
+		const monitored = online + offline + warning;
 		const stats: ZoneStats[] = [
 			{
 				label: 'Online',
@@ -288,12 +293,14 @@ class NocStore {
 				value: deviceStatusActive && this.statusFilter !== 'warning' ? 0 : warning,
 				tone:
 					(!deviceStatusActive || this.statusFilter === 'warning') && warning > 0 ? 'warn' : 'ok'
-			}
+			},
+			{ label: 'Monitored', value: monitored }
 		];
 		return {
 			loading: false,
 			stats,
 			devices,
+			rollups,
 			notes: snapshot.notes,
 			updated: snapshot.updated
 		};
@@ -311,6 +318,8 @@ class NocStore {
 		const filtered = Boolean(this.clientFilter || ticketStatusActive);
 		const unassigned = tickets.filter((ticket) => !ticket.agent).length;
 		const waitingOnUs = tickets.filter((ticket) => !ticket.waitingOnClient).length;
+		const waitingOnClient = tickets.filter((ticket) => ticket.waitingOnClient).length;
+		const onHold = tickets.filter((ticket) => ticket.onHold).length;
 		return {
 			loading: false,
 			stats: [
@@ -327,9 +336,19 @@ class NocStore {
 					value: filtered ? unassigned : snapshot.unassigned,
 					tone: (filtered ? unassigned : snapshot.unassigned) > 0 ? 'warn' : 'ok'
 				},
-				{ label: 'Waiting on us', value: filtered ? waitingOnUs : snapshot.waitingOnUs }
+				{ label: 'Waiting on us', value: filtered ? waitingOnUs : snapshot.waitingOnUs },
+				{
+					label: 'Waiting on client',
+					value: filtered ? waitingOnClient : snapshot.waitingOnClient
+				},
+				{
+					label: 'On hold',
+					value: filtered ? onHold : snapshot.onHold,
+					tone: (filtered ? onHold : snapshot.onHold) > 0 ? 'warn' : 'ok'
+				}
 			],
 			tickets,
+			notes: ['Recent tickets are the current urgent slice, not every open ticket.'],
 			updated: snapshot.updated
 		};
 	}
@@ -339,6 +358,9 @@ class NocStore {
 			if (!this.matchesClient(incident.client)) return false;
 			return this.matchesIncidentStatus(incident);
 		});
+		const lowScoreRows = snapshot.lowScoreRows.filter((row) => this.matchesClient(row.tenant));
+		const lowMfaRows = snapshot.lowMfaRows.filter((row) => this.matchesClient(row.tenant));
+		const noAccessRows = snapshot.noAccessRows.filter((row) => this.matchesClient(row.tenant));
 		const score = snapshot.secureScore;
 		return {
 			loading: false,
@@ -354,17 +376,41 @@ class NocStore {
 					tone: snapshot.mfaPercent === null ? 'neutral' : snapshot.mfaPercent < 70 ? 'warn' : 'ok'
 				},
 				{
+					label: 'Low score',
+					value: lowScoreRows.length,
+					tone: lowScoreRows.length > 0 ? 'warn' : 'ok'
+				},
+				{
+					label: 'Low MFA',
+					value: lowMfaRows.length,
+					tone: lowMfaRows.length > 0 ? 'warn' : 'ok'
+				},
+				{
+					label: 'No CIPP access',
+					value: noAccessRows.length,
+					tone: noAccessRows.length > 0 ? 'warn' : 'ok'
+				},
+				{
 					label: 'Open incidents',
 					value: incidents.length,
-					tone: snapshot.openIncidents > 0 ? 'warn' : 'ok'
+					tone: incidents.length > 0 ? 'warn' : 'ok'
 				},
 				{
 					label: 'Critical / high',
-					value: snapshot.criticalIncidents,
-					tone: snapshot.criticalIncidents > 0 ? 'critical' : 'ok'
+					value: incidents.filter((incident) =>
+						['critical', 'high'].includes(incident.severity?.toLowerCase() ?? '')
+					).length,
+					tone: incidents.some((incident) =>
+						['critical', 'high'].includes(incident.severity?.toLowerCase() ?? '')
+					)
+						? 'critical'
+						: 'ok'
 				}
 			],
 			incidents,
+			lowScoreRows,
+			lowMfaRows,
+			noAccessRows,
 			notes: snapshot.notes,
 			updated: snapshot.updated
 		};
@@ -372,6 +418,7 @@ class NocStore {
 
 	private businessView(snapshot: BusinessSnapshot): ZoneState {
 		const renewals = snapshot.renewals.filter((renewal) => this.matchesClient(renewal.client));
+		const renewalsSoon = renewals.filter((renewal) => renewal.daysUntil <= 14).length;
 		return {
 			loading: false,
 			stats: [
@@ -380,7 +427,12 @@ class NocStore {
 				{
 					label: 'Renewals ≤45d',
 					value: renewals.length,
-					tone: renewals.some((renewal) => renewal.daysUntil <= 14) ? 'warn' : 'ok'
+					tone: renewalsSoon > 0 ? 'warn' : 'ok'
+				},
+				{
+					label: 'Renewals ≤14d',
+					value: renewalsSoon,
+					tone: renewalsSoon > 0 ? 'critical' : 'ok'
 				}
 			],
 			renewals

@@ -1,4 +1,4 @@
-import { defaultPages, nowPlayingTile, PAGE_IDS } from './pages';
+import { defaultPages, migrateWallboardTiles, nowPlayingTile, PAGE_IDS } from './pages';
 import type { Branding, DashboardDocument, DashboardPage, DashboardTile, PageId } from './types';
 
 export function defaultBranding(): Branding {
@@ -32,7 +32,20 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 		pages[pageId] = page;
 	}
 
-	return ensureNowPlaying({ version: 1, branding, pages });
+	return ensureNowPlaying(migrateWallboard({ version: 1, branding, pages }));
+}
+
+export function migrateWallboard(document: DashboardDocument): DashboardDocument {
+	return {
+		...document,
+		pages: {
+			...document.pages,
+			wallboard: {
+				...document.pages.wallboard,
+				tiles: migrateWallboardTiles(document.pages.wallboard.tiles)
+			}
+		}
+	};
 }
 
 export function ensureNowPlaying(document: DashboardDocument): DashboardDocument {

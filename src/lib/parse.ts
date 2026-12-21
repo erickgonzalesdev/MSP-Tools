@@ -9,6 +9,8 @@ import type {
 	Renewal,
 	SecurityIncident,
 	SecuritySnapshot,
+	TenantAccessGap,
+	TenantScore,
 	Ticket,
 	TicketSnapshot
 } from '$lib/types';
@@ -203,6 +205,7 @@ export function parseHalo(payload: unknown): TicketSnapshot {
 		unassigned: asNumber(root?.unassignedCount) ?? 0,
 		waitingOnUs: asNumber(root?.waitingOnUsCount) ?? 0,
 		waitingOnClient: asNumber(root?.waitingOnClientCount) ?? 0,
+		onHold: asNumber(root?.onHoldCount) ?? tickets.filter((ticket) => ticket.onHold).length,
 		inactiveClients: asArray(root?.inactiveClients).flatMap((name) =>
 			typeof name === 'string' ? [name] : []
 		),
@@ -210,21 +213,55 @@ export function parseHalo(payload: unknown): TicketSnapshot {
 	};
 }
 
+function parseTenantScores(value: unknown, field: 'securePercent' | 'mfaPercent'): TenantScore[] {
+	return asArray(value).flatMap((item) => {
+		const row = asRecord(item);
+		const tenant = asString(row?.tenant);
+		const score = asNumber(row?.[field]);
+		if (!tenant || score === undefined) return [];
+		return [{ tenant: canonicalClient(tenant), value: score }];
+	});
+}
+
+function parseAccessGaps(value: unknown): TenantAccessGap[] {
+	return asArray(value).flatMap((item) => {
+		const row = asRecord(item);
+		const tenant = asString(row?.tenant);
+		if (!tenant) return [];
+		return [{ tenant: canonicalClient(tenant), error: asString(row?.error) }];
+	});
+}
+
 export function parseCipp(
 	payload: unknown
 ): Pick<
 	SecuritySnapshot,
-	'secureScore' | 'mfaPercent' | 'lowScoreTenants' | 'noAccess' | 'updated' | 'notes'
+	| 'secureScore'
+	| 'mfaPercent'
+	| 'lowScoreTenants'
+	| 'lowScoreRows'
+	| 'lowMfaTenants'
+	| 'lowMfaRows'
+	| 'noAccess'
+	| 'noAccessRows'
+	| 'updated'
+	| 'notes'
 > {
 	const root = asRecord(payload);
 	const notes: string[] = [];
-	const noAccess = asArray(root?.noAccess).length;
-	if (noAccess > 0) notes.push(`${noAccess} tenants without CIPP access`);
+	const lowScoreRows = parseTenantScores(root?.lowScoreTenants, 'securePercent');
+	const lowMfaRows = parseTenantScores(root?.lowMfaTenants, 'mfaPercent');
+	const noAccessRows = parseAccessGaps(root?.noAccess);
+	if (noAccessRows.length > 0) notes.push(`${noAccessRows.length} tenants without CIPP access`);
 	return {
 		secureScore: asNumber(root?.avgSecureScore) ?? null,
 		mfaPercent: asNumber(root?.avgMfaPercent) ?? null,
-		lowScoreTenants: asArray(root?.lowScoreTenants).length,
-		noAccess,
+		lowScoreTenants: lowScoreRows.length,
+		lowScoreRows,
+		lowMfaTenants: lowMfaRows.length,
+		lowMfaRows,
+		noAccess: noAccessRows.length,
+		noAccessRows,
 		updated: asString(root?.updated),
 		notes
 	};
@@ -258,7 +295,8 @@ export function parseHuntress(
 				summary: asString(row.subject) ?? asString(row.summary) ?? 'Huntress incident',
 				severity: asString(row.severity),
 				status: asString(row.status),
-				platform: asString(row.platform)
+				platform: asString(row.platform),
+				sentAt: asString(row.sent_at)
 			}
 		];
 	});
