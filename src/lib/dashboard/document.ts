@@ -1,4 +1,4 @@
-import { defaultPages, PAGE_IDS } from './pages';
+import { defaultPages, nowPlayingTile, PAGE_IDS } from './pages';
 import type { Branding, DashboardDocument, DashboardPage, DashboardTile, PageId } from './types';
 
 export function defaultBranding(): Branding {
@@ -32,7 +32,17 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 		pages[pageId] = page;
 	}
 
-	return { version: 1, branding, pages };
+	return ensureNowPlaying({ version: 1, branding, pages });
+}
+
+export function ensureNowPlaying(document: DashboardDocument): DashboardDocument {
+	const pages = { ...document.pages };
+	for (const pageId of PAGE_IDS) {
+		const page = pages[pageId];
+		if (page.tiles.some((tile) => tile.kind === 'media')) continue;
+		pages[pageId] = { ...page, tiles: [...page.tiles, nowPlayingTile()] };
+	}
+	return { ...document, pages };
 }
 
 export function moveTile(
@@ -84,15 +94,9 @@ function parseTile(value: unknown): DashboardTile | null {
 	if (!value || typeof value !== 'object') return null;
 	const tile = value as Partial<DashboardTile>;
 	if (typeof tile.id !== 'string' || typeof tile.title !== 'string') return null;
-	if (tile.kind !== 'zone' && tile.kind !== 'kpi') return null;
-	if (
-		tile.zone !== 'network' &&
-		tile.zone !== 'tickets' &&
-		tile.zone !== 'security' &&
-		tile.zone !== 'business'
-	) {
-		return null;
-	}
+	if (tile.kind !== 'zone' && tile.kind !== 'kpi' && tile.kind !== 'media') return null;
+	if (tile.kind !== 'media' && !isZone(tile.zone)) return null;
+	if (tile.zone !== undefined && !isZone(tile.zone)) return null;
 	if (typeof tile.visible !== 'boolean') return null;
 	if (tile.stat !== undefined && typeof tile.stat !== 'string') return null;
 	return {
@@ -103,6 +107,10 @@ function parseTile(value: unknown): DashboardTile | null {
 		stat: tile.stat,
 		visible: tile.visible
 	};
+}
+
+function isZone(zone: unknown): zone is NonNullable<DashboardTile['zone']> {
+	return zone === 'network' || zone === 'tickets' || zone === 'security' || zone === 'business';
 }
 
 function isColor(value: unknown): boolean {

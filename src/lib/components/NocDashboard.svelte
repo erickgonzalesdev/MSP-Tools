@@ -6,6 +6,7 @@
 	import type { ZoneId } from '$lib/dashboard/types';
 	import BrandingPanel from './BrandingPanel.svelte';
 	import FilterBar from './FilterBar.svelte';
+	import NowPlaying from './NowPlaying.svelte';
 	import Wallboard from './Wallboard.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
@@ -146,7 +147,13 @@
 	{:else}
 		<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 			{#each dashboard.visibleTiles as tile (tile.id)}
-				<ZoneCard title={tile.title} zone={zoneState(tile.zone)} />
+				{#if tile.kind === 'media'}
+					<div class="lg:col-span-2">
+						<NowPlaying />
+					</div>
+				{:else if tile.zone}
+					<ZoneCard title={tile.title} zone={zoneState(tile.zone)} />
+				{/if}
 			{/each}
 		</div>
 	{/if}
