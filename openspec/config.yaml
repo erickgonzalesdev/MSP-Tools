@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Project: Altec Network Operations Center
+  Goal: Recreate the existing single-file HTML NOC dashboard as a proper Svelte 5 + shadcn application.
+
+  Stack:
+  - Frontend: Svelte 5, TypeScript, Tailwind, shadcn-svelte
+  - Desktop: Tauri 2 (Windows installable primary target)
+  - Web: Static Svelte build served via Docker/nginx for Portainer
+
+  Data sources (existing Cloudflare Workers):
+  - https://ninjarmm-mcp.young-math-a33a.workers.dev/status
+  - https://halopsa-mcp.young-math-a33a.workers.dev/status
+  - https://meraki-mcp.young-math-a33a.workers.dev/status
+  - https://peplink-mcp.young-math-a33a.workers.dev/status
+  - https://unifi-mcp.young-math-a33a.workers.dev/status
+  - https://cipp-mcp.young-math-a33a.workers.dev/status
+  - https://huntress-mcp.young-math-a33a.workers.dev/api/huntress
+  - https://pax8-mcp.young-math-a33a.workers.dev/api/pax8
+
+  Zones: Network, Tickets & SLA, Security, Business
+  Reference: reference/altec-noc-original.html
+
+rules:
+  proposal:
+    - Keep proposals focused on one zone or feature at a time
+    - Always state what is out of scope
+  specs:
+    - Use WHEN/THEN scenarios
+    - Reference the original HTML behavior where relevant
+  tasks:
+    - Prefer small, reviewable chunks
+  design:
+    - Prefer Svelte 5 runes and shadcn components
+    - Note any Tauri-specific vs web-only differences
