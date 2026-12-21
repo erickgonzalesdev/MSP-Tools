@@ -1,5 +1,9 @@
 # Dashboard appearance
 
+## Purpose
+
+Sets wall-fit type sizes so the main MSP board is readable from a standing distance.
+
 ## ADDED Requirements
 
 ### Requirement: Wall type is readable from a distance
