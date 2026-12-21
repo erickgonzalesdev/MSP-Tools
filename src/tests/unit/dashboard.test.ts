@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { defaultDocument, parseDocument } from '$lib/dashboard/document';
+import { defaultPages, pageFromHash } from '$lib/dashboard/pages';
+import { applyBranding } from '$lib/dashboard/theme';
+import { STORAGE_KEY } from '$lib/dashboard/types';
+import { dashboard } from '$lib/stores/dashboard.svelte';
+
+describe('dashboard pages', () => {
+	it('loads classic and wallboard pages with default tiles', () => {
+		const pages = defaultPages();
+		expect(pages.classic.tiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-tickets',
+			'zone-security',
+			'zone-business'
+		]);
+		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Online')).toBe(true);
+		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Open')).toBe(true);
+		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Secure Score')).toBe(true);
+		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Renewals ≤45d')).toBe(true);
+	});
+
+	it('defaults an empty hash to the classic page', () => {
+		expect(pageFromHash('')).toBe('classic');
+		expect(pageFromHash('#/')).toBe('classic');
+		expect(pageFromHash('#/wallboard')).toBe('wallboard');
+	});
+});
+
+describe('dashboard branding and editing', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		window.location.hash = '';
+		document.documentElement.removeAttribute('style');
+		dashboard.doc = defaultDocument();
+		dashboard.pageId = 'classic';
+		dashboard.editing = false;
+		dashboard.logoError = null;
+		dashboard.importError = null;
+	});
+
+	it('applies saved theme colors to document variables', () => {
+		applyBranding({
+			logoDataUrl: null,
+			background: '#102030',
+			card: '#203040',
+			accent: '#40a0ff'
+		});
+		expect(document.documentElement.style.getPropertyValue('--background')).toBe('#102030');
+		expect(document.documentElement.style.getPropertyValue('--card')).toBe('#203040');
+		expect(document.documentElement.style.getPropertyValue('--primary')).toBe('#40a0ff');
+	});
+
+	it('hides and reorders tiles, then restores them after reload', () => {
+		dashboard.setTileVisible('zone-business', false);
+		dashboard.moveTile('zone-security', -1);
+		expect(dashboard.visibleTiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-security',
+			'zone-tickets'
+		]);
+
+		dashboard.doc = defaultDocument();
+		dashboard.load();
+		expect(dashboard.page.tiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-security',
+			'zone-tickets',
+			'zone-business'
+		]);
+		expect(dashboard.visibleTiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-security',
+			'zone-tickets'
+		]);
+		expect(localStorage.getItem(STORAGE_KEY)).toContain('zone-security');
+	});
+
+	it('exports and imports branding and layouts', () => {
+		dashboard.setBranding({ accent: '#22c55e', background: '#052e16' });
+		dashboard.setTileVisible('zone-tickets', false);
+		const exported = dashboard.exportJson();
+
+		dashboard.doc = defaultDocument();
+		expect(dashboard.importJson(exported)).toBe(true);
+		expect(dashboard.doc.branding.accent).toBe('#22c55e');
+		expect(
+			dashboard.doc.pages.classic.tiles.find((tile) => tile.id === 'zone-tickets')?.visible
+		).toBe(false);
+	});
+
+	it('rejects an oversized logo and keeps the previous logo', async () => {
+		dashboard.setBranding({ logoDataUrl: 'data:image/png;base64,abc' });
+		const file = new File([new Uint8Array(200_001)], 'logo.png', { type: 'image/png' });
+		await dashboard.setLogo(file);
+		expect(dashboard.logoError).toContain('200 KB');
+		expect(dashboard.doc.branding.logoDataUrl).toBe('data:image/png;base64,abc');
+	});
+
+	it('rejects an invalid import document', () => {
+		expect(parseDocument({ version: 2 })).toBeNull();
+		expect(dashboard.importJson('{"nope":true}')).toBe(false);
+	});
+});
