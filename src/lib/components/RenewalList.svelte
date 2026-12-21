@@ -11,7 +11,7 @@
 	{:else}
 		<ul class="max-h-56 space-y-2 overflow-auto pr-1">
 			{#each renewals as renewal (renewal.id)}
-				<li class="rounded-md border px-3 py-2 text-sm">
+				<li class="border px-3 py-2 text-sm">
 					<div class="truncate font-medium">{renewal.product}</div>
 					<div class="text-muted-foreground mt-1 flex justify-between gap-3 text-xs">
 						<span class="truncate">{renewal.client} · {renewal.quantity} licenses</span>

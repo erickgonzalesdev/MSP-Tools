@@ -45,7 +45,7 @@
 				<img
 					src={dashboard.doc.branding.logoDataUrl}
 					alt="Dashboard logo"
-					class="h-10 w-10 rounded object-contain"
+					class="h-10 w-10 object-contain"
 				/>
 			{/if}
 			<div>
@@ -111,9 +111,7 @@
 	{#if dashboard.editing && !kiosk}
 		<div class="flex flex-col gap-2">
 			{#each dashboard.page.tiles as tile, index (tile.id)}
-				<div
-					class="bg-card flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2"
-				>
+				<div class="bg-card flex flex-wrap items-center justify-between gap-2 border px-3 py-2">
 					<div>
 						<div class="font-medium">{tile.title}</div>
 						<div class="text-muted-foreground text-xs">
