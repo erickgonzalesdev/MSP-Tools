@@ -13,6 +13,10 @@ Recreate the existing single-file HTML dashboard as a proper Svelte 5 + shadcn a
 
 The original working dashboard is in `reference/altec-noc-original.html`. It polls Cloudflare Workers for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four zones (Network, Tickets & SLA, Security, Business).
 
+## OpenSpec
+
+This repo uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development. See `openspec/` for the config, living specs, and change proposals. Run `openspec init` once in the repo to wire up your AI coding assistant.
+
 ## Dev
 
 ```bash
