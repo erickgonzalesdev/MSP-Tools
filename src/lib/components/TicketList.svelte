@@ -2,13 +2,15 @@
 	import { capList, sortTickets } from '$lib/lists';
 	import type { Ticket } from '$lib/types';
 
-	let { tickets }: { tickets: Ticket[] } = $props();
+	let { tickets, limit = 8 }: { tickets: Ticket[]; limit?: number } = $props();
 
-	const capped = $derived(capList(sortTickets(tickets)));
+	const capped = $derived(capList(sortTickets(tickets), limit));
 </script>
 
 <div class="min-h-0">
-	<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">Tickets</div>
+	<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
+		Recent tickets
+	</div>
 	{#if tickets.length === 0}
 		<p class="text-muted-foreground text-sm">No matching tickets.</p>
 	{:else}
@@ -19,7 +21,7 @@
 						<div class="min-w-0">
 							<div class="truncate font-medium">{ticket.summary}</div>
 							<div class="text-muted-foreground truncate text-xs">
-								#{ticket.id} · {ticket.client}{ticket.agent ? ` · ${ticket.agent}` : ''}
+								#{ticket.id} · {ticket.client} · {ticket.agent ?? 'Unassigned'}
 							</div>
 						</div>
 						<span
@@ -31,6 +33,8 @@
 					</div>
 					<div class="text-muted-foreground mt-1 text-xs">
 						{ticket.status ?? 'Open'}{ticket.priority ? ` · ${ticket.priority}` : ''}
+						{ticket.onHold ? ' · On hold' : ''}
+						{ticket.waitingOnClient ? ' · Waiting on client' : ''}
 					</div>
 				</li>
 			{/each}

@@ -2,9 +2,9 @@
 	import { capList, sortRenewals } from '$lib/lists';
 	import type { Renewal } from '$lib/types';
 
-	let { renewals }: { renewals: Renewal[] } = $props();
+	let { renewals, limit = 8 }: { renewals: Renewal[]; limit?: number } = $props();
 
-	const capped = $derived(capList(sortRenewals(renewals)));
+	const capped = $derived(capList(sortRenewals(renewals), limit));
 </script>
 
 <div class="min-h-0">

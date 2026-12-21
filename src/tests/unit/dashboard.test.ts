@@ -15,11 +15,14 @@ describe('dashboard pages', () => {
 			'zone-business',
 			'media-now-playing'
 		]);
-		expect(pages.wallboard.tiles.some((tile) => tile.id === 'media-now-playing')).toBe(true);
-		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Online')).toBe(true);
-		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Open')).toBe(true);
-		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Secure Score')).toBe(true);
-		expect(pages.wallboard.tiles.some((tile) => tile.stat === 'Renewals ≤45d')).toBe(true);
+		expect(pages.wallboard.tiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-tickets',
+			'zone-security',
+			'zone-business',
+			'media-now-playing'
+		]);
+		expect(pages.wallboard.tiles.every((tile) => tile.kind !== 'kpi')).toBe(true);
 	});
 
 	it('defaults an empty hash to the classic page', () => {
@@ -105,6 +108,30 @@ describe('dashboard branding and editing', () => {
 	it('rejects an invalid import document', () => {
 		expect(parseDocument({ version: 2 })).toBeNull();
 		expect(dashboard.importJson('{"nope":true}')).toBe(false);
+	});
+
+	it('migrates a saved KPI wallboard to zone overview panels', () => {
+		const saved = defaultDocument();
+		saved.pages.wallboard.tiles = [
+			{
+				id: 'kpi-online',
+				title: 'Online',
+				kind: 'kpi',
+				zone: 'network',
+				stat: 'Online',
+				visible: true
+			},
+			{ id: 'media-now-playing', title: 'Now playing', kind: 'media', visible: false }
+		];
+		const parsed = parseDocument(saved);
+		expect(parsed?.pages.wallboard.tiles.map((tile) => tile.id)).toEqual([
+			'zone-network',
+			'zone-tickets',
+			'zone-security',
+			'zone-business',
+			'media-now-playing'
+		]);
+		expect(parsed?.pages.wallboard.tiles.at(-1)?.visible).toBe(false);
 	});
 
 	it('adds the now-playing tile to a saved layout that does not have one', () => {

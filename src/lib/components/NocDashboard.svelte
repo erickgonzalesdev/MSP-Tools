@@ -11,6 +11,15 @@
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
+	let innerWidth = $state(0);
+	let innerHeight = $state(0);
+
+	const fourK = $derived(innerWidth >= 3840 && innerHeight >= 2160);
+	const lockViewport = $derived(fourK && !dashboard.editing && !(dashboard.brandingOpen && !kiosk));
+	const zoneTiles = $derived(
+		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
+	);
+	const mediaTiles = $derived(dashboard.visibleTiles.filter((tile) => tile.kind === 'media'));
 
 	onMount(() => {
 		dashboard.load();
@@ -37,10 +46,16 @@
 	}
 </script>
 
-<svelte:window onhashchange={() => dashboard.syncHash()} />
+<svelte:window onhashchange={() => dashboard.syncHash()} bind:innerWidth bind:innerHeight />
 
-<div class="flex min-h-screen flex-col gap-4 p-4 {kiosk ? 'bg-background' : ''}">
-	<header class="flex flex-wrap items-center justify-between gap-3">
+<div
+	class={[
+		'flex flex-col gap-3 p-3',
+		lockViewport ? 'h-dvh overflow-hidden' : 'min-h-screen',
+		kiosk ? 'bg-background' : ''
+	]}
+>
+	<header class="flex shrink-0 flex-wrap items-center justify-between gap-3">
 		<div class="flex items-center gap-3">
 			{#if dashboard.doc.branding.logoDataUrl}
 				<img
@@ -99,14 +114,16 @@
 	{/if}
 
 	{#if !kiosk && dashboard.pageId === 'classic'}
-		<FilterBar
-			clients={noc.clients}
-			statuses={noc.statuses}
-			clientFilter={noc.clientFilter}
-			statusFilter={noc.statusFilter}
-			onClient={(client) => noc.setClientFilter(client)}
-			onStatus={(status) => noc.setStatusFilter(status)}
-		/>
+		<div class="shrink-0">
+			<FilterBar
+				clients={noc.clients}
+				statuses={noc.statuses}
+				clientFilter={noc.clientFilter}
+				statusFilter={noc.statusFilter}
+				onClient={(client) => noc.setClientFilter(client)}
+				onStatus={(status) => noc.setStatusFilter(status)}
+			/>
+		</div>
 	{/if}
 
 	{#if dashboard.editing && !kiosk}
@@ -143,17 +160,22 @@
 			{/each}
 		</div>
 	{:else if dashboard.pageId === 'wallboard'}
-		<Wallboard tiles={dashboard.visibleTiles} />
+		<Wallboard tiles={dashboard.visibleTiles} compact={lockViewport} />
 	{:else}
-		<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-			{#each dashboard.visibleTiles as tile (tile.id)}
-				{#if tile.kind === 'media'}
-					<div class="lg:col-span-2">
-						<NowPlaying />
-					</div>
-				{:else if tile.zone}
-					<ZoneCard title={tile.title} zone={zoneState(tile.zone)} />
-				{/if}
+		<div class={lockViewport ? 'flex min-h-0 flex-1 flex-col gap-3' : 'flex flex-col gap-4'}>
+			<div
+				class={lockViewport
+					? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3'
+					: 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'}
+			>
+				{#each zoneTiles as tile (tile.id)}
+					{#if tile.zone}
+						<ZoneCard title={tile.title} zone={zoneState(tile.zone)} compact={lockViewport} />
+					{/if}
+				{/each}
+			</div>
+			{#each mediaTiles as tile (tile.id)}
+				<NowPlaying compact={lockViewport} />
 			{/each}
 		</div>
 	{/if}

@@ -2,9 +2,9 @@
 	import { capList, sortIncidents } from '$lib/lists';
 	import type { SecurityIncident } from '$lib/types';
 
-	let { incidents }: { incidents: SecurityIncident[] } = $props();
+	let { incidents, limit = 8 }: { incidents: SecurityIncident[]; limit?: number } = $props();
 
-	const capped = $derived(capList(sortIncidents(incidents)));
+	const capped = $derived(capList(sortIncidents(incidents), limit));
 
 	function severityClass(severity: string | undefined): string {
 		const value = severity?.toLowerCase();
@@ -26,7 +26,11 @@
 				<li class="border px-3 py-2 text-sm">
 					<div class="truncate font-medium">{incident.summary}</div>
 					<div class="text-muted-foreground mt-1 flex justify-between gap-3 text-xs">
-						<span class="truncate">{incident.client}</span>
+						<span class="truncate"
+							>{incident.client}{incident.platform ? ` · ${incident.platform}` : ''}{incident.sentAt
+								? ` · ${new Date(incident.sentAt).toLocaleString()}`
+								: ''}</span
+						>
 						<span class="shrink-0 uppercase {severityClass(incident.severity)}"
 							>{incident.severity ?? 'unknown'}</span
 						>

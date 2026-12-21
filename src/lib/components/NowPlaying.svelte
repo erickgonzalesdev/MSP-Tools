@@ -9,6 +9,8 @@
 		type NowPlaying
 	} from '$lib/media/playback';
 
+	let { compact = false }: { compact?: boolean } = $props();
+
 	const desktop = desktopMediaAvailable();
 	let snapshot = $state<NowPlaying | null>(null);
 	let error = $state<string | null>(null);
@@ -47,21 +49,32 @@
 	}
 </script>
 
-<section class="bg-card border p-4" aria-label="Now playing">
-	<div class="text-muted-foreground text-sm font-medium tracking-wide uppercase">Now playing</div>
-	{#if !desktop}
-		<p class="mt-3 text-sm">Playback control needs the desktop app.</p>
-	{:else if error}
-		<p class="text-destructive mt-3 text-sm">{error}</p>
-	{:else if !hasTrack}
-		<p class="mt-3 text-sm">Nothing is playing.</p>
-	{:else}
-		<p class="mt-3 text-xl font-semibold">{snapshot?.title}</p>
-		<p class="text-muted-foreground text-sm">{snapshot?.artist ?? 'Unknown artist'}</p>
-		<p class="mt-1 text-sm">{playing ? 'Playing' : 'Paused'}</p>
-	{/if}
+<section
+	class={compact
+		? 'bg-card flex shrink-0 flex-wrap items-center justify-between gap-3 border px-3 py-2'
+		: 'bg-card border p-4'}
+	aria-label="Now playing"
+>
+	<div class={compact ? 'min-w-0' : ''}>
+		<div class="text-muted-foreground text-sm font-medium tracking-wide uppercase">Now playing</div>
+		{#if !desktop}
+			<p class={compact ? 'text-sm' : 'mt-3 text-sm'}>Playback control needs the desktop app.</p>
+		{:else if error}
+			<p class="text-destructive {compact ? 'text-sm' : 'mt-3 text-sm'}">{error}</p>
+		{:else if !hasTrack}
+			<p class={compact ? 'text-sm' : 'mt-3 text-sm'}>Nothing is playing.</p>
+		{:else}
+			<p class={compact ? 'truncate text-sm font-semibold' : 'mt-3 text-xl font-semibold'}>
+				{snapshot?.title}
+			</p>
+			<p class="text-muted-foreground text-sm">{snapshot?.artist ?? 'Unknown artist'}</p>
+			{#if !compact}
+				<p class="mt-1 text-sm">{playing ? 'Playing' : 'Paused'}</p>
+			{/if}
+		{/if}
+	</div>
 
-	<div class="mt-4 flex flex-wrap gap-2">
+	<div class={compact ? 'flex flex-wrap gap-2' : 'mt-4 flex flex-wrap gap-2'}>
 		<Button
 			size="sm"
 			variant="outline"

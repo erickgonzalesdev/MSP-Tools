@@ -74,6 +74,7 @@ describe('worker parsers', () => {
 			unassignedCount: 22,
 			waitingOnUsCount: 98,
 			waitingOnClientCount: 45,
+			onHoldCount: 12,
 			inactiveClients: ['McCoy Auto Group'],
 			recentTickets: [
 				{
@@ -89,6 +90,8 @@ describe('worker parsers', () => {
 			]
 		});
 		expect(snapshot.open).toBe(170);
+		expect(snapshot.waitingOnClient).toBe(45);
+		expect(snapshot.onHold).toBe(12);
 		expect(snapshot.tickets[0]?.client).toBe('Habitat for Humanity');
 		expect(snapshot.inactiveClients).toEqual(['McCoy Auto Group']);
 	});
@@ -98,6 +101,7 @@ describe('worker parsers', () => {
 			avgSecureScore: 42,
 			avgMfaPercent: 63,
 			lowScoreTenants: [{ tenant: 'BEC CFO', securePercent: 37 }],
+			lowMfaTenants: [{ tenant: 'BEC CFO', mfaPercent: 41 }],
 			noAccess: [{ tenant: 'Ozarks Lyric Opera', error: 'invalid_grant' }]
 		});
 		const huntress = parseHuntress(
@@ -109,6 +113,8 @@ describe('worker parsers', () => {
 						subject: 'LOW - Incident on host (Gold Mechanical)',
 						severity: 'critical',
 						status: 'sent',
+						platform: 'microsoft_365',
+						sent_at: '2026-12-21T12:00:00Z',
 						body: 'Organization: Gold Mechanical'
 					}
 				]
@@ -117,9 +123,14 @@ describe('worker parsers', () => {
 		);
 		expect(cipp.secureScore).toBe(42);
 		expect(cipp.noAccess).toBe(1);
+		expect(cipp.lowScoreRows[0]).toEqual({ tenant: 'BEC CFO', value: 37 });
+		expect(cipp.lowMfaRows[0]).toEqual({ tenant: 'BEC CFO', value: 41 });
+		expect(cipp.noAccessRows[0]?.tenant).toBe('Ozarks Lyric Opera');
 		expect(huntress.openIncidents).toBe(1);
 		expect(huntress.criticalIncidents).toBe(1);
 		expect(huntress.incidents[0]?.client).toBe('Gold Mechanical');
+		expect(huntress.incidents[0]?.platform).toBe('microsoft_365');
+		expect(huntress.incidents[0]?.sentAt).toBe('2026-12-21T12:00:00Z');
 	});
 
 	it('parses Pax8 companies, licenses, and near-term renewals', () => {

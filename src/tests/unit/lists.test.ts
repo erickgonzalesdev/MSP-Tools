@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { capList, sortDevices, sortIncidents, sortRenewals, sortTickets } from '$lib/lists';
+import {
+	affectedClients,
+	capList,
+	monitoredTotal,
+	renewalsWithin,
+	sortDevices,
+	sortIncidents,
+	sortRenewals,
+	sortTenantScores,
+	sortTickets
+} from '$lib/lists';
 import type { Device, Renewal, SecurityIncident, Ticket } from '$lib/types';
 
 describe('list sorting and capping', () => {
@@ -41,5 +51,35 @@ describe('list sorting and capping', () => {
 	it('caps a long list and reports the remaining count', () => {
 		const items = Array.from({ length: 11 }, (_, index) => index + 1);
 		expect(capList(items)).toEqual({ items: [1, 2, 3, 4, 5, 6, 7, 8], remaining: 3 });
+	});
+
+	it('lists clients with offline or warning devices first by severity', () => {
+		expect(
+			affectedClients([
+				{ client: 'Healthy', online: 4, offline: 0, warning: 0 },
+				{ client: 'Warn Co', online: 2, offline: 0, warning: 3 },
+				{ client: 'Down Co', online: 1, offline: 5, warning: 0 }
+			]).map((row) => row.client)
+		).toEqual(['Down Co', 'Warn Co']);
+		expect(
+			monitoredTotal([
+				{ client: 'A', online: 4, offline: 1, warning: 1 },
+				{ client: 'B', online: 2, offline: 0, warning: 0 }
+			])
+		).toBe(8);
+	});
+
+	it('sorts tenant scores from lowest to highest and counts near-term renewals', () => {
+		expect(
+			sortTenantScores([
+				{ tenant: 'B', value: 60 },
+				{ tenant: 'A', value: 20 }
+			]).map((row) => row.tenant)
+		).toEqual(['A', 'B']);
+		const renewals: Renewal[] = [
+			{ id: '1', client: 'A', product: 'Soon', quantity: 1, endDate: '2026-01-01', daysUntil: 7 },
+			{ id: '2', client: 'A', product: 'Later', quantity: 1, endDate: '2026-02-01', daysUntil: 30 }
+		];
+		expect(renewalsWithin(renewals, 14).map((row) => row.id)).toEqual(['1']);
 	});
 });

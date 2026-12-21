@@ -1,4 +1,11 @@
-import type { Device, Renewal, SecurityIncident, Ticket } from '$lib/types';
+import type {
+	Device,
+	NetworkClientRollup,
+	Renewal,
+	SecurityIncident,
+	TenantScore,
+	Ticket
+} from '$lib/types';
 
 export const LIST_LIMIT = 8;
 
@@ -67,4 +74,29 @@ export function sortRenewals(renewals: Renewal[]): Renewal[] {
 		if (byClient !== 0) return byClient;
 		return a.product.localeCompare(b.product);
 	});
+}
+
+export function affectedClients(rollups: NetworkClientRollup[]): NetworkClientRollup[] {
+	return [...rollups]
+		.filter((row) => row.offline > 0 || row.warning > 0)
+		.sort((a, b) => {
+			if (a.offline !== b.offline) return b.offline - a.offline;
+			if (a.warning !== b.warning) return b.warning - a.warning;
+			return a.client.localeCompare(b.client);
+		});
+}
+
+export function sortTenantScores(rows: TenantScore[]): TenantScore[] {
+	return [...rows].sort((a, b) => {
+		if (a.value !== b.value) return a.value - b.value;
+		return a.tenant.localeCompare(b.tenant);
+	});
+}
+
+export function monitoredTotal(rollups: NetworkClientRollup[]): number {
+	return rollups.reduce((sum, row) => sum + row.online + row.offline + row.warning, 0);
+}
+
+export function renewalsWithin(renewals: Renewal[], days: number): Renewal[] {
+	return renewals.filter((renewal) => renewal.daysUntil <= days);
 }

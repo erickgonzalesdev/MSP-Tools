@@ -35,6 +35,17 @@ export interface SecurityIncident {
 	severity?: string;
 	status?: string;
 	platform?: string;
+	sentAt?: string;
+}
+
+export interface TenantScore {
+	tenant: string;
+	value: number;
+}
+
+export interface TenantAccessGap {
+	tenant: string;
+	error?: string;
 }
 
 export interface Renewal {
@@ -60,6 +71,10 @@ export interface ZoneState {
 	tickets?: Ticket[];
 	incidents?: SecurityIncident[];
 	renewals?: Renewal[];
+	rollups?: NetworkClientRollup[];
+	lowScoreRows?: TenantScore[];
+	lowMfaRows?: TenantScore[];
+	noAccessRows?: TenantAccessGap[];
 	notes?: string[];
 	updated?: string;
 }
@@ -88,6 +103,7 @@ export interface TicketSnapshot {
 	unassigned: number;
 	waitingOnUs: number;
 	waitingOnClient: number;
+	onHold: number;
 	inactiveClients: string[];
 	updated?: string;
 }
@@ -96,7 +112,11 @@ export interface SecuritySnapshot {
 	secureScore: number | null;
 	mfaPercent: number | null;
 	lowScoreTenants: number;
+	lowScoreRows: TenantScore[];
+	lowMfaTenants: number;
+	lowMfaRows: TenantScore[];
 	noAccess: number;
+	noAccessRows: TenantAccessGap[];
 	incidents: SecurityIncident[];
 	openIncidents: number;
 	criticalIncidents: number;
