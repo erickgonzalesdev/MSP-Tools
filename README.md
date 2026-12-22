@@ -26,7 +26,9 @@ npm run tauri dev
 
 ## Windows installable
 
-The template already includes CI for Windows/Linux/macOS builds. Push to trigger the workflow, or run locally:
+The desktop window title is Altec Network Operations Center. A `v*.*.*` tag runs `.github/workflows/release.yml`, which builds the Windows NSIS setup executable and MSI and publishes them on the GitHub release with the other platform installers.
+
+Local Windows build:
 
 ```bash
 npm run tauri build

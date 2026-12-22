@@ -150,7 +150,7 @@ jobs:
         with:
           tagName: ${{ needs.validate-release.outputs.tag }}
           releaseName: ${{ needs.validate-release.outputs.tag }}
-          releaseBody: 'See [CHANGELOG.md](https://github.com/alysonhower/tauri2-svelte5-shadcn/blob/${{ needs.validate-release.outputs.tag }}/CHANGELOG.md) for a complete list of changes.'
+          releaseBody: 'See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ needs.validate-release.outputs.tag }}/CHANGELOG.md) for a complete list of changes. Windows builds include the NSIS setup executable and the MSI installer.'
           releaseDraft: true
           prerelease: false
           retryAttempts: 3
