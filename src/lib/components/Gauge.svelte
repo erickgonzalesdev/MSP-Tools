@@ -16,7 +16,10 @@
 </script>
 
 <figure class="flex shrink-0 flex-col items-center" aria-label={label}>
-	<svg viewBox="0 0 100 62" class={wall ? 'h-14 w-24 min-[2200px]:h-16 min-[2200px]:w-28' : 'h-16 w-28'}>
+	<svg
+		viewBox="0 0 100 62"
+		class={wall ? 'h-14 w-24 min-[2200px]:h-20 min-[2200px]:w-36' : 'h-16 w-28'}
+	>
 		<path
 			d="M10 54 A40 40 0 0 1 90 54"
 			fill="none"
@@ -35,5 +38,5 @@
 			>{value === null ? '—' : value}</text
 		>
 	</svg>
-	<figcaption class="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</figcaption>
+	<figcaption class="text-muted-foreground font-medium tracking-wide uppercase {wall ? 'text-base' : 'text-xs'}">{label}</figcaption>
 </figure>

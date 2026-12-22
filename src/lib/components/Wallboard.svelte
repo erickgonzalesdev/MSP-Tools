@@ -8,8 +8,18 @@
 	let {
 		tiles,
 		compact = false,
-		wall = false
-	}: { tiles: DashboardTile[]; compact?: boolean; wall?: boolean } = $props();
+		wall = false,
+		short = false,
+		tight = false,
+		roomy = false
+	}: {
+		tiles: DashboardTile[];
+		compact?: boolean;
+		wall?: boolean;
+		short?: boolean;
+		tight?: boolean;
+		roomy?: boolean;
+	} = $props();
 
 	const zoneTiles = $derived(tiles.filter((tile) => tile.kind === 'zone' && tile.zone));
 	const mediaTiles = $derived(tiles.filter((tile) => tile.kind === 'media'));
@@ -29,10 +39,12 @@
 			: 'grid grid-cols-1 gap-4 lg:grid-cols-2'}
 	>
 		{#each zoneTiles as tile (tile.id)}
-			<ZoneCard title={tile.title} zone={zoneFor(tile)} {compact} {wall} />
+			<ZoneCard title={tile.title} zone={zoneFor(tile)} {compact} {wall} {short} {tight} {roomy} />
 		{/each}
 	</div>
-	{#each mediaTiles as tile (tile.id)}
-		<NowPlaying compact />
-	{/each}
+	{#if !compact}
+		{#each mediaTiles as tile (tile.id)}
+			<NowPlaying compact />
+		{/each}
+	{/if}
 </div>

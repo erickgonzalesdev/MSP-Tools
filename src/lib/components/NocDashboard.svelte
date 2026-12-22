@@ -16,13 +16,25 @@
 	let innerHeight = $state(0);
 	let screenWidth = $state(0);
 	let screenHeight = $state(0);
+	let devicePixelRatio = $state(1);
 	let fullscreen = $state(false);
 
 	const wallFit = $derived(
-		isWallFit({ innerWidth, innerHeight, screenWidth, screenHeight, fullscreen, kiosk })
+		isWallFit({
+			innerWidth,
+			innerHeight,
+			screenWidth,
+			screenHeight,
+			devicePixelRatio,
+			fullscreen,
+			kiosk
+		})
 	);
 	const lockViewport = $derived(wallFit && !dashboard.editing && !(dashboard.brandingOpen && !kiosk));
 	const wall = $derived(wallFit && !dashboard.editing);
+	const shortWall = $derived(wall && innerHeight < 980);
+	const tightWall = $derived(wall && innerHeight < 760);
+	const roomyWall = $derived(wall && innerHeight >= 1200);
 	const zoneTiles = $derived(
 		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
 	);
@@ -31,6 +43,7 @@
 	function syncScreen() {
 		screenWidth = window.screen.width;
 		screenHeight = window.screen.height;
+		devicePixelRatio = window.devicePixelRatio || 1;
 		fullscreen = Boolean(document.fullscreenElement);
 	}
 
@@ -65,6 +78,7 @@
 	onresize={syncScreen}
 	bind:innerWidth
 	bind:innerHeight
+	bind:devicePixelRatio
 />
 <svelte:document onfullscreenchange={syncScreen} />
 
@@ -86,10 +100,10 @@
 				/>
 			{/if}
 			<div>
-				<h1 class="font-semibold tracking-tight {wall ? 'text-2xl 2xl:text-3xl' : 'text-2xl'}">
+				<h1 class="font-semibold tracking-tight {wall ? 'text-3xl min-[2200px]:text-4xl min-[3000px]:text-5xl' : 'text-2xl'}">
 					Altec Network Operations Center
 				</h1>
-				<p class="text-muted-foreground text-sm">
+				<p class="text-muted-foreground {wall ? 'text-base' : 'text-sm'}">
 					{dashboard.page.title}
 					· {noc.paused ? 'Polling paused' : 'Polling every 60s'}
 					{#if noc.lastPoll}
@@ -183,7 +197,14 @@
 			{/each}
 		</div>
 	{:else if dashboard.pageId === 'wallboard'}
-		<Wallboard tiles={dashboard.visibleTiles} compact={lockViewport} {wall} />
+		<Wallboard
+			tiles={dashboard.visibleTiles}
+			compact={lockViewport}
+			{wall}
+			short={shortWall}
+			tight={tightWall}
+			roomy={roomyWall}
+		/>
 	{:else}
 		<div class={lockViewport ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 			<div
@@ -198,13 +219,18 @@
 							zone={zoneState(tile.zone)}
 							compact={lockViewport}
 							{wall}
+							short={shortWall}
+							tight={tightWall}
+							roomy={roomyWall}
 						/>
 					{/if}
 				{/each}
 			</div>
-			{#each mediaTiles as tile (tile.id)}
-				<NowPlaying compact={lockViewport} />
-			{/each}
+			{#if !lockViewport}
+				{#each mediaTiles as tile (tile.id)}
+					<NowPlaying compact={lockViewport} />
+				{/each}
+			{/if}
 		</div>
 	{/if}
 </div>
