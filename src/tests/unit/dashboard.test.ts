@@ -1,34 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defaultDocument, parseDocument } from '$lib/dashboard/document';
-import { defaultPages, pageFromHash } from '$lib/dashboard/pages';
+import { defaultPage } from '$lib/dashboard/pages';
 import { applyBranding } from '$lib/dashboard/theme';
 import { STORAGE_KEY } from '$lib/dashboard/types';
 import { dashboard } from '$lib/stores/dashboard.svelte';
 
-describe('dashboard pages', () => {
-	it('loads classic and wallboard pages with default tiles', () => {
-		const pages = defaultPages();
-		expect(pages.classic.tiles.map((tile) => tile.id)).toEqual([
+describe('dashboard board', () => {
+	it('loads one board with the zone tiles and now playing', () => {
+		const page = defaultPage();
+		expect(page.tiles.map((tile) => tile.id)).toEqual([
 			'zone-network',
 			'zone-tickets',
 			'zone-security',
 			'zone-business',
 			'media-now-playing'
 		]);
-		expect(pages.wallboard.tiles.map((tile) => tile.id)).toEqual([
-			'zone-network',
-			'zone-tickets',
-			'zone-security',
-			'zone-business',
-			'media-now-playing'
-		]);
-		expect(pages.wallboard.tiles.every((tile) => tile.kind !== 'kpi')).toBe(true);
-	});
-
-	it('defaults an empty hash to the classic page', () => {
-		expect(pageFromHash('')).toBe('classic');
-		expect(pageFromHash('#/')).toBe('classic');
-		expect(pageFromHash('#/wallboard')).toBe('wallboard');
+		expect(page.title).toBe('NOC');
 	});
 });
 
@@ -38,7 +25,6 @@ describe('dashboard branding and editing', () => {
 		window.location.hash = '';
 		document.documentElement.removeAttribute('style');
 		dashboard.doc = defaultDocument();
-		dashboard.pageId = 'classic';
 		dashboard.editing = false;
 		dashboard.logoError = null;
 		dashboard.importError = null;
@@ -93,9 +79,9 @@ describe('dashboard branding and editing', () => {
 		dashboard.doc = defaultDocument();
 		expect(dashboard.importJson(exported)).toBe(true);
 		expect(dashboard.doc.branding.accent).toBe('#22c55e');
-		expect(
-			dashboard.doc.pages.classic.tiles.find((tile) => tile.id === 'zone-tickets')?.visible
-		).toBe(false);
+		expect(dashboard.doc.page.tiles.find((tile) => tile.id === 'zone-tickets')?.visible).toBe(
+			false
+		);
 	});
 
 	it('rejects an oversized logo and keeps the previous logo', async () => {
@@ -111,28 +97,71 @@ describe('dashboard branding and editing', () => {
 		expect(dashboard.importJson('{"nope":true}')).toBe(false);
 	});
 
-	it('migrates a saved KPI wallboard to zone overview panels', () => {
-		const saved = defaultDocument();
-		saved.pages.wallboard.tiles = [
-			{
-				id: 'kpi-online',
-				title: 'Online',
-				kind: 'kpi',
-				zone: 'network',
-				stat: 'Online',
-				visible: true
-			},
-			{ id: 'media-now-playing', title: 'Now playing', kind: 'media', visible: false }
-		];
-		const parsed = parseDocument(saved);
-		expect(parsed?.pages.wallboard.tiles.map((tile) => tile.id)).toEqual([
+	it('migrates a saved two-page document to the main board', () => {
+		const legacy = {
+			version: 1,
+			branding: defaultDocument().branding,
+			pages: {
+				classic: {
+					id: 'classic',
+					title: 'Classic NOC',
+					tiles: defaultPage().tiles.map((tile) =>
+						tile.id === 'zone-tickets' ? { ...tile, visible: false } : tile
+					)
+				},
+				wallboard: {
+					id: 'wallboard',
+					title: 'Wallboard',
+					tiles: [
+						{
+							id: 'kpi-online',
+							title: 'Online',
+							kind: 'kpi',
+							zone: 'network',
+							stat: 'Online',
+							visible: true
+						}
+					]
+				}
+			}
+		};
+		const parsed = parseDocument(legacy);
+		expect(parsed?.page.id).toBe('main');
+		expect(parsed?.page.title).toBe('NOC');
+		expect(parsed?.page.tiles.find((tile) => tile.id === 'zone-tickets')?.visible).toBe(false);
+		expect(parsed?.page.tiles.map((tile) => tile.id)).toContain('media-now-playing');
+	});
+
+	it('migrates a saved KPI wallboard when that is the only saved page', () => {
+		const parsed = parseDocument({
+			version: 1,
+			branding: defaultDocument().branding,
+			pages: {
+				wallboard: {
+					id: 'wallboard',
+					title: 'Wallboard',
+					tiles: [
+						{
+							id: 'kpi-online',
+							title: 'Online',
+							kind: 'kpi',
+							zone: 'network',
+							stat: 'Online',
+							visible: true
+						},
+						{ id: 'media-now-playing', title: 'Now playing', kind: 'media', visible: false }
+					]
+				}
+			}
+		});
+		expect(parsed?.page.tiles.map((tile) => tile.id)).toEqual([
 			'zone-network',
 			'zone-tickets',
 			'zone-security',
 			'zone-business',
 			'media-now-playing'
 		]);
-		expect(parsed?.pages.wallboard.tiles.at(-1)?.visible).toBe(false);
+		expect(parsed?.page.tiles.at(-1)?.visible).toBe(false);
 	});
 
 	it('loads an older document without logo placement, schedule, or mute', () => {
@@ -145,7 +174,7 @@ describe('dashboard branding and editing', () => {
 				card: null,
 				accent: null
 			},
-			pages: saved.pages
+			page: saved.page
 		};
 		const parsed = parseDocument(legacy);
 		expect(parsed?.branding.logoPlacement).toBe('start');
@@ -224,12 +253,8 @@ describe('dashboard branding and editing', () => {
 
 	it('adds the now-playing tile to a saved layout that does not have one', () => {
 		const saved = defaultDocument();
-		saved.pages.classic.tiles = saved.pages.classic.tiles.filter((tile) => tile.kind !== 'media');
-		saved.pages.wallboard.tiles = saved.pages.wallboard.tiles.filter(
-			(tile) => tile.kind !== 'media'
-		);
+		saved.page.tiles = saved.page.tiles.filter((tile) => tile.kind !== 'media');
 		const parsed = parseDocument(saved);
-		expect(parsed?.pages.classic.tiles.at(-1)?.id).toBe('media-now-playing');
-		expect(parsed?.pages.wallboard.tiles.at(-1)?.id).toBe('media-now-playing');
+		expect(parsed?.page.tiles.at(-1)?.id).toBe('media-now-playing');
 	});
 });

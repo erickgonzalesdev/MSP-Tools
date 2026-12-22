@@ -1,5 +1,4 @@
 import { defaultDocument, moveTile, parseDocument } from '$lib/dashboard/document';
-import { hashForPage, pageFromHash } from '$lib/dashboard/pages';
 import { scheduleError } from '$lib/dashboard/pollSchedule';
 import { applyBranding } from '$lib/dashboard/theme';
 import {
@@ -7,13 +6,11 @@ import {
 	STORAGE_KEY,
 	type Branding,
 	type DashboardDocument,
-	type PageId,
 	type PollSchedule
 } from '$lib/dashboard/types';
 
 class DashboardStore {
 	doc = $state.raw<DashboardDocument>(defaultDocument());
-	pageId = $state<PageId>('classic');
 	editing = $state(false);
 	brandingOpen = $state(false);
 	scheduleOpen = $state(false);
@@ -21,24 +18,13 @@ class DashboardStore {
 	importError = $state<string | null>(null);
 	scheduleError = $state<string | null>(null);
 
-	page = $derived(this.doc.pages[this.pageId]);
+	page = $derived(this.doc.page);
 	visibleTiles = $derived(this.page.tiles.filter((tile) => tile.visible));
 
 	load() {
 		const stored = readStoredDocument();
 		if (stored) this.doc = stored;
-		this.pageId = pageFromHash(window.location.hash);
-		if (!window.location.hash) window.location.hash = hashForPage('classic');
 		applyBranding(this.doc.branding);
-	}
-
-	syncHash() {
-		this.pageId = pageFromHash(window.location.hash);
-	}
-
-	openPage(pageId: PageId) {
-		this.pageId = pageId;
-		window.location.hash = hashForPage(pageId);
 	}
 
 	setEditing(editing: boolean) {
@@ -124,13 +110,10 @@ class DashboardStore {
 		}
 	}
 
-	private updatePageTiles(tiles: DashboardDocument['pages'][PageId]['tiles']) {
+	private updatePageTiles(tiles: DashboardDocument['page']['tiles']) {
 		this.doc = {
 			...this.doc,
-			pages: {
-				...this.doc.pages,
-				[this.pageId]: { ...this.page, tiles }
-			}
+			page: { ...this.page, tiles }
 		};
 		this.persist();
 	}

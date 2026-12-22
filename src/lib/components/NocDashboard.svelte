@@ -11,7 +11,6 @@
 	import FilterBar from './FilterBar.svelte';
 	import NowPlaying from './NowPlaying.svelte';
 	import SchedulePanel from './SchedulePanel.svelte';
-	import Wallboard from './Wallboard.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
@@ -22,9 +21,11 @@
 	const centeredLogo = $derived(
 		Boolean(dashboard.doc.branding.logoDataUrl) && dashboard.doc.branding.logoPlacement === 'center'
 	);
+	const mediaVisible = $derived(dashboard.visibleTiles.some((tile) => tile.kind === 'media'));
 	const chromeHeight = $derived(
 		(centeredLogo ? Math.max(fitLogoGuess(innerHeight), 88) : 84) +
-			(!kiosk && dashboard.pageId === 'classic' ? 52 : 0) +
+			(!kiosk ? 52 : 0) +
+			(mediaVisible ? 56 : 0) +
 			28
 	);
 	const fit = $derived(
@@ -80,7 +81,7 @@
 	}
 </script>
 
-<svelte:window onhashchange={() => dashboard.syncHash()} bind:innerWidth bind:innerHeight />
+<svelte:window bind:innerWidth bind:innerHeight />
 
 <div
 	class={[
@@ -114,8 +115,7 @@
 					Altec Network Operations Center
 				</h1>
 				<p class="text-muted-foreground" style:font-size="{fit.fitted ? fit.labelPx : 14}px">
-					{dashboard.page.title}
-					· {pollLabel}
+					{pollLabel}
 					{#if noc.lastPoll}
 						· updated {new Date(noc.lastPoll).toLocaleTimeString()}
 					{/if}
@@ -133,16 +133,6 @@
 		{/if}
 		<div class="flex flex-wrap justify-end gap-2">
 			{#if !kiosk}
-				<Button
-					size="sm"
-					variant={dashboard.pageId === 'classic' ? 'default' : 'outline'}
-					onclick={() => dashboard.openPage('classic')}>Classic</Button
-				>
-				<Button
-					size="sm"
-					variant={dashboard.pageId === 'wallboard' ? 'default' : 'outline'}
-					onclick={() => dashboard.openPage('wallboard')}>Wallboard</Button
-				>
 				<Button
 					size="sm"
 					variant={dashboard.editing ? 'default' : 'outline'}
@@ -206,7 +196,7 @@
 		<SchedulePanel />
 	{/if}
 
-	{#if !kiosk && dashboard.pageId === 'classic'}
+	{#if !kiosk}
 		<div class="shrink-0">
 			<FilterBar
 				clients={noc.clients}
@@ -252,8 +242,6 @@
 				</div>
 			{/each}
 		</div>
-	{:else if dashboard.pageId === 'wallboard'}
-		<Wallboard tiles={dashboard.visibleTiles} {fit} />
 	{:else}
 		<div class={fit.fitted ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 			<div
@@ -269,11 +257,9 @@
 					{/if}
 				{/each}
 			</div>
-			{#if !fit.fitted}
-				{#each mediaTiles as tile (tile.id)}
-					<NowPlaying compact={fit.fitted} />
-				{/each}
-			{/if}
+			{#each mediaTiles as tile (tile.id)}
+				<NowPlaying compact={fit.fitted} />
+			{/each}
 		</div>
 	{/if}
 </div>
