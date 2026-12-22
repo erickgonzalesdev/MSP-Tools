@@ -63,7 +63,13 @@
 	</Card.Header>
 	<Card.Content class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3">
 		{#if !zone.loading && !zone.error}
-			<div class="grid grid-cols-2 gap-2 {wall ? 'xl:grid-cols-4' : 'xl:grid-cols-4'}">
+			<div
+				class="grid gap-1.5 {zone.tickets && wall
+					? 'grid-cols-3 xl:grid-cols-6'
+					: zone.stats.length > 4
+						? 'grid-cols-2 xl:grid-cols-4'
+						: 'grid-cols-2 xl:grid-cols-4'}"
+			>
 				{#each zone.stats as stat (stat.label)}
 					<KpiTile label={stat.label} value={stat.value} tone={stat.tone} {wall} />
 				{/each}
@@ -72,21 +78,26 @@
 			{#if zone.rollups}
 				<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
 					<DonutChart title="Device health" slices={networkMix(zone)} {wall} />
-					<BarList title="Clients with device issues" rows={clientIssueBars(zone.rollups)} {wall} />
+					<BarList
+						title="Clients with device issues"
+						rows={clientIssueBars(zone.rollups, dense ? 3 : 4)}
+						{wall}
+					/>
 				</div>
-				<ContextList
-					title="Clients with offline or warning devices"
-					empty="No clients currently have offline or warning devices."
-					limit={dense ? 3 : 6}
-					{wall}
-					rows={affected.map((row) => ({
-						id: row.client,
-						primary: row.client,
-						secondary: `${row.offline} offline · ${row.warning} warning · ${row.online} online`,
-						meta: row.offline > 0 ? `${row.offline} offline` : `${row.warning} warning`,
-						tone: row.offline > 0 ? 'text-red-400' : 'text-amber-400'
-					}))}
-				/>
+				{#if !dense}
+					<ContextList
+						title="Clients with offline or warning devices"
+						empty="No clients currently have offline or warning devices."
+						limit={6}
+						rows={affected.map((row) => ({
+							id: row.client,
+							primary: row.client,
+							secondary: `${row.offline} offline · ${row.warning} warning · ${row.online} online`,
+							meta: row.offline > 0 ? `${row.offline} offline` : `${row.warning} warning`,
+							tone: row.offline > 0 ? 'text-red-400' : 'text-amber-400'
+						}))}
+					/>
+				{/if}
 				{#if !dense && zone.devices}
 					<DeviceList devices={zone.devices} limit={8} />
 				{/if}
@@ -99,10 +110,12 @@
 					max={Number(zone.stats.find((stat) => stat.label === 'Open')?.value) || undefined}
 					{wall}
 				/>
-				<p class="text-muted-foreground {wall ? 'text-sm' : 'text-xs'}">
-					Pressure counts can overlap. The urgent list is the current Halo slice, not every open ticket.
-				</p>
-				<TicketList tickets={zone.tickets} limit={dense ? 3 : 8} {wall} />
+				{#if !wall}
+					<p class="text-muted-foreground text-xs">
+						Pressure counts can overlap. The urgent list is the current Halo slice, not every open ticket.
+					</p>
+				{/if}
+				<TicketList tickets={zone.tickets} limit={dense ? 1 : 8} {wall} />
 			{/if}
 
 			{#if zone.lowScoreRows}
@@ -116,8 +129,20 @@
 					<Gauge label="MFA" value={mfaPercent} tone={scoreTone(mfaPercent, 70)} {wall} />
 				</div>
 				<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
-					<BarList title="Lowest Secure Score" rows={tenantScoreBars(lowScore)} max={100} suffix="%" {wall} />
-					<BarList title="Lowest MFA" rows={tenantScoreBars(lowMfa)} max={100} suffix="%" {wall} />
+					<BarList
+						title="Lowest Secure Score"
+						rows={tenantScoreBars(lowScore, dense ? 3 : 4)}
+						max={100}
+						suffix="%"
+						{wall}
+					/>
+					<BarList
+						title="Lowest MFA"
+						rows={tenantScoreBars(lowMfa, dense ? 3 : 4)}
+						max={100}
+						suffix="%"
+						{wall}
+					/>
 				</div>
 				{#if !dense}
 					<ContextList
@@ -158,12 +183,12 @@
 					}))}
 				/>
 			{/if}
-			{#if zone.incidents}
-				<IncidentList incidents={zone.incidents} limit={dense ? 2 : 8} {wall} />
+			{#if zone.incidents && !dense}
+				<IncidentList incidents={zone.incidents} limit={8} />
 			{/if}
 			{#if zone.renewals}
 				<BarList title="Renewal urgency" rows={renewalUrgency(zone.renewals)} {wall} />
-				<RenewalList renewals={zone.renewals} limit={dense ? 3 : 8} {wall} />
+				<RenewalList renewals={zone.renewals} limit={dense ? 2 : 8} {wall} />
 			{/if}
 		{/if}
 	</Card.Content>

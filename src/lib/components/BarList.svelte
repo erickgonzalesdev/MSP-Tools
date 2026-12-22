@@ -20,16 +20,16 @@
 	{#if rows.length === 0}
 		<p class="text-muted-foreground {wall ? 'text-base' : 'text-sm'}">No rows to chart.</p>
 	{:else}
-		<ul class="space-y-1.5">
+		<ul class={wall ? 'space-y-0.5' : 'space-y-1'}>
 			{#each rows as row (row.id)}
-				<li>
-					<div class="mb-0.5 flex items-center justify-between gap-2 {wall ? 'text-base' : 'text-sm'}">
-						<span class="truncate">{row.label}</span>
-						<span class="tabular-nums font-medium">{row.value}{suffix}</span>
+				<li class="min-w-0">
+					<div class="flex items-baseline justify-between gap-2 {wall ? 'text-sm' : 'text-sm'}">
+						<span class="min-w-0 truncate">{row.label}</span>
+						<span class="shrink-0 tabular-nums font-medium">{row.value}{suffix}</span>
 					</div>
-					<div class="bg-muted h-2 w-full">
+					<div class="bg-muted mt-0.5 h-1.5 w-full">
 						<div
-							class="h-2"
+							class="h-1.5"
 							style:width="{Math.max(0, Math.min(100, (row.value / ceiling) * 100))}%"
 							style:background={toneFill(row.tone)}
 						></div>
