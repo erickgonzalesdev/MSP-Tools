@@ -5,8 +5,9 @@
 	let {
 		title,
 		slices,
-		wall = false
-	}: { title: string; slices: ChartSlice[]; wall?: boolean } = $props();
+		wall = false,
+		tight = false
+	}: { title: string; slices: ChartSlice[]; wall?: boolean; tight?: boolean } = $props();
 
 	const total = $derived(slices.reduce((sum, slice) => sum + slice.value, 0));
 	const radius = 36;
@@ -25,7 +26,14 @@
 </script>
 
 <figure class="flex min-w-0 items-center gap-2" aria-label={title}>
-	<svg viewBox="0 0 96 96" class={wall ? 'h-20 w-20 shrink-0 min-[2200px]:h-28 min-[2200px]:w-28' : 'h-24 w-24 shrink-0'}>
+	<svg
+		viewBox="0 0 96 96"
+		class={tight
+			? 'h-16 w-16 shrink-0'
+			: wall
+				? 'h-24 w-24 shrink-0 min-[2200px]:h-36 min-[2200px]:w-36 min-[3000px]:h-44 min-[3000px]:w-44'
+				: 'h-24 w-24 shrink-0'}
+	>
 		<circle cx="48" cy="48" r={radius} fill="none" stroke="currentColor" class="text-border" stroke-width="12" />
 		{#each arcs as arc (arc.id)}
 			{#if arc.length > 0}
@@ -45,10 +53,18 @@
 		<text x="48" y="52" text-anchor="middle" class="fill-foreground text-base font-semibold">{total}</text>
 	</svg>
 	<figcaption class="min-w-0">
-		<div class="text-muted-foreground mb-1 truncate text-xs font-medium tracking-wide uppercase">
-			{title}
-		</div>
-		<ul class="space-y-0.5 text-sm">
+		{#if !tight}
+			<div class="text-muted-foreground mb-1 truncate font-medium tracking-wide uppercase {wall ? 'text-base min-[2200px]:text-lg' : 'text-xs'}">
+				{title}
+			</div>
+		{/if}
+		<ul
+			class={tight
+				? 'space-y-0 text-sm leading-tight'
+				: wall
+					? 'space-y-0.5 text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl'
+					: 'space-y-0.5 text-sm'}
+		>
 			{#each slices as slice (slice.id)}
 				<li class="flex items-center justify-between gap-2">
 					<span class="flex min-w-0 items-center gap-2">

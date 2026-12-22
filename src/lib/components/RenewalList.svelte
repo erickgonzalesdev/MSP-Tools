@@ -5,31 +5,36 @@
 	let {
 		renewals,
 		limit = 8,
-		wall = false
-	}: { renewals: Renewal[]; limit?: number; wall?: boolean } = $props();
+		wall = false,
+		short = false
+	}: { renewals: Renewal[]; limit?: number; wall?: boolean; short?: boolean } = $props();
 
 	const capped = $derived(capList(sortRenewals(renewals), limit));
 </script>
 
 <div class="min-h-0">
-	<div class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {wall ? 'text-sm' : 'text-xs'}">
-		Soonest renewals
-	</div>
+	{#if !short}
+		<div class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {wall ? 'text-base min-[2200px]:text-lg' : 'text-xs'}">
+			Soonest renewals
+		</div>
+	{/if}
 	{#if renewals.length === 0}
-		<p class="text-muted-foreground {wall ? 'text-base' : 'text-sm'}">No renewals in the next 45 days.</p>
+		<p class="text-muted-foreground {wall ? 'text-lg min-[2200px]:text-xl' : 'text-sm'}">No renewals in the next 45 days.</p>
 	{:else}
 		<ul class="space-y-1">
 			{#each capped.items as renewal (renewal.id)}
-				<li class="border px-2 py-1.5 {wall ? 'text-base' : 'text-sm'}">
-					<div class="truncate font-medium">{renewal.product}</div>
-					<div class="text-muted-foreground mt-1 flex justify-between gap-3 {wall ? 'text-sm' : 'text-xs'}">
-						<span class="truncate">{renewal.client} · {renewal.quantity} licenses</span>
-						<span class={renewal.daysUntil <= 14 ? 'text-red-400' : ''}>{renewal.daysUntil}d</span>
+				<li class="border px-2 py-1.5 {wall ? 'text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl' : 'text-sm'}">
+					<div class="flex items-baseline justify-between gap-3">
+						<div class="min-w-0 truncate font-medium">
+							{renewal.product}
+							<span class="text-muted-foreground font-normal"> · {renewal.client}</span>
+						</div>
+						<span class="shrink-0 {renewal.daysUntil <= 14 ? 'text-red-400' : ''}">{renewal.daysUntil}d</span>
 					</div>
 				</li>
 			{/each}
 		</ul>
-		{#if capped.remaining > 0}
+		{#if capped.remaining > 0 && !short}
 			<p class="text-muted-foreground mt-1 {wall ? 'text-sm' : 'text-xs'}">
 				{capped.remaining} more matching renewal{capped.remaining === 1 ? '' : 's'}
 			</p>

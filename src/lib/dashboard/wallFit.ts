@@ -3,19 +3,34 @@ export interface WallFitInput {
 	innerHeight: number;
 	screenWidth: number;
 	screenHeight: number;
+	devicePixelRatio: number;
 	fullscreen: boolean;
 	kiosk: boolean;
 }
 
-/** Large enough for a scaled 4K window after browser chrome, and for a 1080p wall. */
+export function physicalScreenSize(input: Pick<WallFitInput, 'screenWidth' | 'screenHeight' | 'devicePixelRatio'>) {
+	const ratio = input.devicePixelRatio > 0 ? input.devicePixelRatio : 1;
+	return {
+		width: Math.round(input.screenWidth * ratio),
+		height: Math.round(input.screenHeight * ratio)
+	};
+}
+
+/** Windows scaling reports a 4K panel as a smaller CSS screen, so use physical pixels too. */
 export function isWallFit(input: WallFitInput): boolean {
 	if (input.innerWidth <= 0 || input.innerHeight <= 0) return false;
 
-	const windowIsUsable = input.innerWidth >= 1280 && input.innerHeight >= 720;
-	const screenIs4k = (input.screenWidth >= 3840 || input.screenHeight >= 2160) && windowIsUsable;
-	const viewportIsWall = input.innerWidth >= 1920 && input.innerHeight >= 860;
+	const physical = physicalScreenSize(input);
+	const displayIs4k =
+		physical.width >= 3000 ||
+		physical.height >= 1800 ||
+		input.screenWidth >= 2560 ||
+		input.screenHeight >= 1440;
+	const windowCanShowBoard = input.innerWidth >= 1280 && input.innerHeight >= 680;
+	const largeViewport = input.innerWidth >= 1600 && input.innerHeight >= 760;
 	const fullscreenWall =
-		(input.kiosk || input.fullscreen) && input.innerWidth >= 1600 && input.innerHeight >= 800;
+		(input.kiosk || input.fullscreen) && input.innerWidth >= 1280 && input.innerHeight >= 680;
 
-	return screenIs4k || viewportIsWall || fullscreenWall;
+	if (displayIs4k && windowCanShowBoard) return true;
+	return largeViewport || fullscreenWall;
 }
