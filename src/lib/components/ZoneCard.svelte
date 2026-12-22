@@ -1,103 +1,179 @@
 <script lang="ts">
 	import { affectedClients, sortTenantScores } from '$lib/lists';
-	import type { Tone, ZoneState } from '$lib/types';
+	import type { ZoneState } from '$lib/types';
+	import {
+		clientIssueBars,
+		formatUpdated,
+		networkMix,
+		renewalUrgency,
+		scoreTone,
+		tenantScoreBars,
+		ticketPressure
+	} from '$lib/visuals';
 	import * as Card from '$lib/components/ui/card';
+	import BarList from './BarList.svelte';
 	import ContextList from './ContextList.svelte';
 	import DeviceList from './DeviceList.svelte';
-	import TicketList from './TicketList.svelte';
+	import DonutChart from './DonutChart.svelte';
+	import Gauge from './Gauge.svelte';
 	import IncidentList from './IncidentList.svelte';
+	import KpiTile from './KpiTile.svelte';
 	import RenewalList from './RenewalList.svelte';
+	import TicketList from './TicketList.svelte';
 
 	let {
 		title,
 		zone,
-		compact = false
-	}: { title: string; zone: ZoneState; compact?: boolean } = $props();
+		compact = false,
+		wall = false
+	}: { title: string; zone: ZoneState; compact?: boolean; wall?: boolean } = $props();
 
+	const dense = $derived(compact || wall);
 	const affected = $derived(affectedClients(zone.rollups ?? []));
 	const lowScore = $derived(sortTenantScores(zone.lowScoreRows ?? []));
 	const lowMfa = $derived(sortTenantScores(zone.lowMfaRows ?? []));
-
-	function toneClass(tone: Tone | undefined): string {
-		if (tone === 'ok') return 'text-emerald-400';
-		if (tone === 'warn') return 'text-amber-400';
-		if (tone === 'critical') return 'text-red-400';
-		return 'text-foreground';
-	}
+	const updated = $derived(formatUpdated(zone.updated));
+	const secureScore = $derived.by(() => {
+		const value = zone.stats.find((stat) => stat.label === 'Secure Score')?.value;
+		return typeof value === 'number' ? value : null;
+	});
+	const mfaPercent = $derived.by(() => {
+		const raw = zone.stats.find((stat) => stat.label === 'MFA')?.value;
+		if (typeof raw === 'number') return raw;
+		if (typeof raw === 'string' && raw.endsWith('%')) return Number(raw.slice(0, -1));
+		return null;
+	});
 </script>
 
-<Card.Root class="flex h-full min-h-0 flex-col gap-3 overflow-hidden py-3">
-	<Card.Header class="px-4">
-		<Card.Title>{title}</Card.Title>
+<Card.Root class="flex h-full min-h-0 flex-col gap-2 overflow-hidden py-2" data-zone={title}>
+	<Card.Header class="px-3">
+		<div class="flex items-baseline justify-between gap-3">
+			<Card.Title class={wall ? 'text-xl 2xl:text-2xl' : ''}>{title}</Card.Title>
+			{#if updated}
+				<span class="text-muted-foreground shrink-0 {wall ? 'text-sm' : 'text-xs'}">Updated {updated}</span>
+			{/if}
+		</div>
 		{#if zone.loading}
 			<Card.Description>Loading…</Card.Description>
 		{:else if zone.error}
 			<Card.Description class="text-destructive">{zone.error}</Card.Description>
 		{:else if zone.notes?.length}
-			<Card.Description>{zone.notes.join(' · ')}</Card.Description>
+			<Card.Description class={wall ? 'text-sm' : ''}>{zone.notes.join(' · ')}</Card.Description>
 		{/if}
 	</Card.Header>
-	<Card.Content class="flex min-h-0 flex-1 flex-col gap-3 px-4">
+	<Card.Content class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3">
 		{#if !zone.loading && !zone.error}
-			<div class="grid grid-cols-2 gap-2 xl:grid-cols-4">
+			<div
+				class="grid gap-1.5 {zone.tickets && wall
+					? 'grid-cols-3 xl:grid-cols-6'
+					: zone.stats.length > 4
+						? 'grid-cols-2 xl:grid-cols-4'
+						: 'grid-cols-2 xl:grid-cols-4'}"
+			>
 				{#each zone.stats as stat (stat.label)}
-					<div class="border px-2 py-1.5">
-						<div class="text-muted-foreground text-xs">{stat.label}</div>
-						<div class="text-xl font-semibold {toneClass(stat.tone)}">{stat.value}</div>
-					</div>
+					<KpiTile label={stat.label} value={stat.value} tone={stat.tone} {wall} />
 				{/each}
 			</div>
+
 			{#if zone.rollups}
-				<ContextList
-					title="Clients with offline or warning devices"
-					empty="No clients currently have offline or warning devices."
-					limit={compact ? 4 : 6}
-					rows={affected.map((row) => ({
-						id: row.client,
-						primary: row.client,
-						secondary: `${row.offline} offline · ${row.warning} warning · ${row.online} online`,
-						meta: row.offline > 0 ? `${row.offline} offline` : `${row.warning} warning`,
-						tone: row.offline > 0 ? 'text-red-400' : 'text-amber-400'
-					}))}
-				/>
+				<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
+					<DonutChart title="Device health" slices={networkMix(zone)} {wall} />
+					<BarList
+						title="Clients with device issues"
+						rows={clientIssueBars(zone.rollups, dense ? 3 : 4)}
+						{wall}
+					/>
+				</div>
+				{#if !dense}
+					<ContextList
+						title="Clients with offline or warning devices"
+						empty="No clients currently have offline or warning devices."
+						limit={6}
+						rows={affected.map((row) => ({
+							id: row.client,
+							primary: row.client,
+							secondary: `${row.offline} offline · ${row.warning} warning · ${row.online} online`,
+							meta: row.offline > 0 ? `${row.offline} offline` : `${row.warning} warning`,
+							tone: row.offline > 0 ? 'text-red-400' : 'text-amber-400'
+						}))}
+					/>
+				{/if}
+				{#if !dense && zone.devices}
+					<DeviceList devices={zone.devices} limit={8} />
+				{/if}
 			{/if}
-			{#if zone.devices}
-				<DeviceList devices={zone.devices} limit={compact ? 5 : 8} />
-			{/if}
+
 			{#if zone.tickets}
-				<TicketList tickets={zone.tickets} limit={compact ? 6 : 8} />
+				<BarList
+					title="Ticket pressure"
+					rows={ticketPressure(zone)}
+					max={Number(zone.stats.find((stat) => stat.label === 'Open')?.value) || undefined}
+					{wall}
+				/>
+				{#if !wall}
+					<p class="text-muted-foreground text-xs">
+						Pressure counts can overlap. The urgent list is the current Halo slice, not every open ticket.
+					</p>
+				{/if}
+				<TicketList tickets={zone.tickets} limit={dense ? 1 : 8} {wall} />
 			{/if}
+
 			{#if zone.lowScoreRows}
-				<ContextList
-					title="Lowest Secure Score tenants"
-					empty="No low-score tenants."
-					limit={compact ? 3 : 4}
-					rows={lowScore.map((row) => ({
-						id: `score-${row.tenant}`,
-						primary: row.tenant,
-						meta: `${row.value}%`,
-						tone: row.value < 50 ? 'text-red-400' : 'text-amber-400'
-					}))}
-				/>
+				<div class="flex flex-wrap items-end gap-4">
+					<Gauge
+						label="Secure Score"
+						value={secureScore}
+						tone={scoreTone(secureScore, 70, 50)}
+						{wall}
+					/>
+					<Gauge label="MFA" value={mfaPercent} tone={scoreTone(mfaPercent, 70)} {wall} />
+				</div>
+				<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
+					<BarList
+						title="Lowest Secure Score"
+						rows={tenantScoreBars(lowScore, dense ? 3 : 4)}
+						max={100}
+						suffix="%"
+						{wall}
+					/>
+					<BarList
+						title="Lowest MFA"
+						rows={tenantScoreBars(lowMfa, dense ? 3 : 4)}
+						max={100}
+						suffix="%"
+						{wall}
+					/>
+				</div>
+				{#if !dense}
+					<ContextList
+						title="Lowest Secure Score tenants"
+						empty="No low-score tenants."
+						limit={4}
+						rows={lowScore.map((row) => ({
+							id: `score-${row.tenant}`,
+							primary: row.tenant,
+							meta: `${row.value}%`,
+							tone: row.value < 50 ? 'text-red-400' : 'text-amber-400'
+						}))}
+					/>
+					<ContextList
+						title="Lowest MFA tenants"
+						empty="No low-MFA tenants."
+						limit={4}
+						rows={lowMfa.map((row) => ({
+							id: `mfa-${row.tenant}`,
+							primary: row.tenant,
+							meta: `${row.value}%`,
+							tone: row.value < 70 ? 'text-amber-400' : 'text-muted-foreground'
+						}))}
+					/>
+				{/if}
 			{/if}
-			{#if zone.lowMfaRows}
-				<ContextList
-					title="Lowest MFA tenants"
-					empty="No low-MFA tenants."
-					limit={compact ? 3 : 4}
-					rows={lowMfa.map((row) => ({
-						id: `mfa-${row.tenant}`,
-						primary: row.tenant,
-						meta: `${row.value}%`,
-						tone: row.value < 70 ? 'text-amber-400' : 'text-muted-foreground'
-					}))}
-				/>
-			{/if}
-			{#if zone.noAccessRows}
+			{#if zone.noAccessRows && !dense}
 				<ContextList
 					title="Tenants without CIPP access"
 					empty="Every listed tenant is reachable."
-					limit={compact ? 2 : 4}
+					limit={4}
 					rows={zone.noAccessRows.map((row) => ({
 						id: `access-${row.tenant}`,
 						primary: row.tenant,
@@ -107,11 +183,12 @@
 					}))}
 				/>
 			{/if}
-			{#if zone.incidents}
-				<IncidentList incidents={zone.incidents} limit={compact ? 4 : 8} />
+			{#if zone.incidents && !dense}
+				<IncidentList incidents={zone.incidents} limit={8} />
 			{/if}
 			{#if zone.renewals}
-				<RenewalList renewals={zone.renewals} limit={compact ? 6 : 8} />
+				<BarList title="Renewal urgency" rows={renewalUrgency(zone.renewals)} {wall} />
+				<RenewalList renewals={zone.renewals} limit={dense ? 2 : 8} {wall} />
 			{/if}
 		{/if}
 	</Card.Content>

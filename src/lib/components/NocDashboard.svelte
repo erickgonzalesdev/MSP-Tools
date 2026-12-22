@@ -4,6 +4,7 @@
 	import { dashboard } from '$lib/stores/dashboard.svelte';
 	import { noc } from '$lib/stores/noc.svelte';
 	import type { ZoneId } from '$lib/dashboard/types';
+	import { isWallFit } from '$lib/dashboard/wallFit';
 	import BrandingPanel from './BrandingPanel.svelte';
 	import FilterBar from './FilterBar.svelte';
 	import NowPlaying from './NowPlaying.svelte';
@@ -13,17 +14,30 @@
 	let kiosk = $state(false);
 	let innerWidth = $state(0);
 	let innerHeight = $state(0);
+	let screenWidth = $state(0);
+	let screenHeight = $state(0);
+	let fullscreen = $state(false);
 
-	const fourK = $derived(innerWidth >= 3840 && innerHeight >= 2160);
-	const lockViewport = $derived(fourK && !dashboard.editing && !(dashboard.brandingOpen && !kiosk));
+	const wallFit = $derived(
+		isWallFit({ innerWidth, innerHeight, screenWidth, screenHeight, fullscreen, kiosk })
+	);
+	const lockViewport = $derived(wallFit && !dashboard.editing && !(dashboard.brandingOpen && !kiosk));
+	const wall = $derived(wallFit && !dashboard.editing);
 	const zoneTiles = $derived(
 		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
 	);
 	const mediaTiles = $derived(dashboard.visibleTiles.filter((tile) => tile.kind === 'media'));
 
+	function syncScreen() {
+		screenWidth = window.screen.width;
+		screenHeight = window.screen.height;
+		fullscreen = Boolean(document.fullscreenElement);
+	}
+
 	onMount(() => {
 		dashboard.load();
 		noc.start();
+		syncScreen();
 	});
 	onDestroy(() => noc.stop());
 
@@ -46,7 +60,13 @@
 	}
 </script>
 
-<svelte:window onhashchange={() => dashboard.syncHash()} bind:innerWidth bind:innerHeight />
+<svelte:window
+	onhashchange={() => dashboard.syncHash()}
+	onresize={syncScreen}
+	bind:innerWidth
+	bind:innerHeight
+/>
+<svelte:document onfullscreenchange={syncScreen} />
 
 <div
 	class={[
@@ -54,6 +74,7 @@
 		lockViewport ? 'h-dvh overflow-hidden' : 'min-h-screen',
 		kiosk ? 'bg-background' : ''
 	]}
+	data-wall-fit={wallFit ? 'true' : 'false'}
 >
 	<header class="flex shrink-0 flex-wrap items-center justify-between gap-3">
 		<div class="flex items-center gap-3">
@@ -65,7 +86,9 @@
 				/>
 			{/if}
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">Altec Network Operations Center</h1>
+				<h1 class="font-semibold tracking-tight {wall ? 'text-2xl 2xl:text-3xl' : 'text-2xl'}">
+					Altec Network Operations Center
+				</h1>
 				<p class="text-muted-foreground text-sm">
 					{dashboard.page.title}
 					· {noc.paused ? 'Polling paused' : 'Polling every 60s'}
@@ -160,17 +183,22 @@
 			{/each}
 		</div>
 	{:else if dashboard.pageId === 'wallboard'}
-		<Wallboard tiles={dashboard.visibleTiles} compact={lockViewport} />
+		<Wallboard tiles={dashboard.visibleTiles} compact={lockViewport} {wall} />
 	{:else}
-		<div class={lockViewport ? 'flex min-h-0 flex-1 flex-col gap-3' : 'flex flex-col gap-4'}>
+		<div class={lockViewport ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 			<div
 				class={lockViewport
-					? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3'
+					? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
 					: 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'}
 			>
 				{#each zoneTiles as tile (tile.id)}
 					{#if tile.zone}
-						<ZoneCard title={tile.title} zone={zoneState(tile.zone)} compact={lockViewport} />
+						<ZoneCard
+							title={tile.title}
+							zone={zoneState(tile.zone)}
+							compact={lockViewport}
+							{wall}
+						/>
 					{/if}
 				{/each}
 			</div>
