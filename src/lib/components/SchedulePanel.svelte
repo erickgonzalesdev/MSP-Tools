@@ -12,7 +12,9 @@
 	let timeZone = $state(dashboard.doc.pollSchedule?.timeZone ?? browserTimeZone());
 
 	function toggleDay(day: number) {
-		days = days.includes(day) ? days.filter((value) => value !== day) : [...days, day].sort((a, b) => a - b);
+		days = days.includes(day)
+			? days.filter((value) => value !== day)
+			: [...days, day].sort((a, b) => a - b);
 	}
 
 	function saveSchedule() {
@@ -38,7 +40,11 @@
 
 	<div class="flex flex-wrap gap-2">
 		{#each dayLabels as label, day (label)}
-			<Button size="sm" variant={days.includes(day) ? 'default' : 'outline'} onclick={() => toggleDay(day)}>
+			<Button
+				size="sm"
+				variant={days.includes(day) ? 'default' : 'outline'}
+				onclick={() => toggleDay(day)}
+			>
 				{label}
 			</Button>
 		{/each}

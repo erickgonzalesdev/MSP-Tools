@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 (2026-12-22)
+
+- Fill fitted dashboard zones with more client, ticket, device, tenant, incident, and renewal rows while keeping the board on one screen.
+- Name the desktop app Altec NOC and publish the Windows installer from the release workflow.
+
 ## 2.1.1 (2026-07-28)
 
 - Use Tailwind CSS 4 canonical utility forms to eliminate editor diagnostics.

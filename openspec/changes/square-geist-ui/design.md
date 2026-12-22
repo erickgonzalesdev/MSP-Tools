@@ -7,11 +7,13 @@ See `proposal.md` for motivation and `specs/dashboard-appearance/spec.md` for th
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make every app-drawn dashboard surface square, including the shared shadcn controls.
 - Render all dashboard text in self-hosted Geist on both targets.
 - Keep the current page, data, branding, and edit behavior.
 
 **Non-Goals:**
+
 - Changing layout, spacing, colors, or branding rules.
 - Restyling the OS window frame or the native color-picker dialog.
 - Replacing the unused HelloWorld template component except insofar as global styles already apply to it.
@@ -19,11 +21,13 @@ See `proposal.md` for motivation and `specs/dashboard-appearance/spec.md` for th
 ## Decisions
 
 ### Zero every radius token, and remove the rounded classes
+
 Set `--radius`, `--radius-sm`, `--radius-md`, `--radius-lg`, and `--radius-xl` to `0`. Also remove `rounded`, `rounded-md`, `rounded-lg`, and `rounded-xl` from dashboard and shadcn surfaces. Setting only `--radius: 0` is not enough: `--radius-xl` is `calc(var(--radius) + 4px)`, so cards and wallboard tiles would stay slightly rounded. Bare `rounded` can also ignore the theme token.
 
 Alternative considered: override `border-radius` globally with `* { border-radius: 0 }`. Rejected because it hides leftover `rounded-*` classes and makes the next component copy the old style back in.
 
 ### Self-host Geist Sans and Geist Mono
+
 Add the Geist Sans and Geist Mono font files under `public/fonts/`, declare them with `@font-face` in `src/app.css` using root URLs, and set the document font to Geist Sans. Root URLs are required because this Vite dev server injects imported CSS without rewriting relative font paths. Map the monospace theme font to Geist Mono so any later mono text stays in the Geist family. Include the font license with the files. Vite bundles those assets into both the Tauri build and the static web build.
 
 Alternative considered: the `geist` npm package or a font CDN. The package is aimed at Next.js, and a CDN fails offline and inside a locked-down Tauri or Portainer network. Fontsource would also self-host, but vendored files keep the font choice explicit and avoid a new runtime dependency.
@@ -31,6 +35,7 @@ Alternative considered: the `geist` npm package or a font CDN. The package is ai
 Weights to ship: the variable fonts, or at least regular, medium, and semibold, which the current headings, labels, and values already use.
 
 ### Global styles, not per-component font classes
+
 Apply Geist on `body` and on form controls so buttons, inputs, and native file fields inherit it. Do not add a font class to each dashboard component.
 
 Tauri vs web: both targets load the same CSS and bundled font files. There is no Tauri font command and no web-only font link in `index.html`.

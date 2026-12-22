@@ -7,11 +7,13 @@ See `proposal.md` for motivation. `isWallFit` locks a 2×2 board only for certai
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Fit the four zones and headline numbers to the current window on every screen size.
 - Scale type and row counts from the measured window instead of fixed mode cutoffs.
 - Keep a readable minimum type size.
 
 **Non-Goals:**
+
 - Fitting edit mode or the branding panel onto one screen.
 - Changing the four zones.
 

@@ -7,11 +7,13 @@ See `proposal.md` for motivation. Security polling already parses Huntress incid
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Detect a newly seen Huntress incident whose severity is exactly `critical`.
 - Ping once, flash briefly, and name the client and incident on classic and wallboard.
 - Keep mute, blocked audio, and reduced motion from breaking the board.
 
 **Non-Goals:**
+
 - Alerting on high severity or on standing KPI counts.
 - Persisting seen incident ids across reloads. A reload starts a new silent baseline.
 

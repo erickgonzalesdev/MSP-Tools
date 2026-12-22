@@ -18,24 +18,32 @@
 	let innerWidth = $state(0);
 	let innerHeight = $state(0);
 
-	const panelOpen = $derived(
-		!kiosk && (dashboard.brandingOpen || dashboard.scheduleOpen)
+	const panelOpen = $derived(!kiosk && (dashboard.brandingOpen || dashboard.scheduleOpen));
+	const centeredLogo = $derived(
+		Boolean(dashboard.doc.branding.logoDataUrl) && dashboard.doc.branding.logoPlacement === 'center'
+	);
+	const chromeHeight = $derived(
+		(centeredLogo ? Math.max(fitLogoGuess(innerHeight), 88) : 84) +
+			(!kiosk && dashboard.pageId === 'classic' ? 52 : 0) +
+			28
 	);
 	const fit = $derived(
 		measureScreenFit({
 			innerWidth,
 			innerHeight,
 			editing: dashboard.editing,
-			panelOpen
+			panelOpen,
+			chromeHeight
 		})
 	);
+
+	function fitLogoGuess(height: number): number {
+		return height >= 1400 ? 128 : height >= 900 ? 112 : 80;
+	}
 	const zoneTiles = $derived(
 		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
 	);
 	const mediaTiles = $derived(dashboard.visibleTiles.filter((tile) => tile.kind === 'media'));
-	const centeredLogo = $derived(
-		Boolean(dashboard.doc.branding.logoDataUrl) && dashboard.doc.branding.logoPlacement === 'center'
-	);
 	const pollLabel = $derived(
 		pollStatusText(noc.paused, dashboard.doc.pollSchedule, new Date(noc.scheduleNow))
 	);
@@ -99,7 +107,10 @@
 				/>
 			{/if}
 			<div class="min-w-0">
-				<h1 class="font-semibold tracking-tight" style:font-size="{fit.fitted ? fit.titlePx : 24}px">
+				<h1
+					class="font-semibold tracking-tight"
+					style:font-size="{fit.fitted ? fit.titlePx : 24}px"
+				>
 					Altec Network Operations Center
 				</h1>
 				<p class="text-muted-foreground" style:font-size="{fit.fitted ? fit.labelPx : 14}px">
@@ -177,7 +188,9 @@
 			class="border-destructive bg-destructive/15 text-destructive shrink-0 border px-4 py-2"
 			role="alert"
 		>
-			<div class="font-semibold" style:font-size="{fit.fitted ? fit.titlePx : 18}px">Critical incident</div>
+			<div class="font-semibold" style:font-size="{fit.fitted ? fit.titlePx : 18}px">
+				Critical incident
+			</div>
 			{#each noc.criticalAlert as incident (incident.id)}
 				<p style:font-size="{fit.fitted ? fit.rowPx : 14}px">
 					{incident.client}: {incident.summary}

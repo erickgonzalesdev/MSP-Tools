@@ -20,9 +20,9 @@ describe('critical alert tracker', () => {
 	it('alerts once for a new critical incident, including mixed-case severity', () => {
 		const tracker = new CriticalAlertTracker();
 		tracker.observe([incident('1', 'low')]);
-		expect(tracker.observe([incident('1', 'low'), incident('2', 'Critical', 'Contoso', 'Ransomware')])).toEqual([
-			{ id: '2', client: 'Contoso', summary: 'Ransomware' }
-		]);
+		expect(
+			tracker.observe([incident('1', 'low'), incident('2', 'Critical', 'Contoso', 'Ransomware')])
+		).toEqual([{ id: '2', client: 'Contoso', summary: 'Ransomware' }]);
 	});
 
 	it('stays silent for a new high incident', () => {

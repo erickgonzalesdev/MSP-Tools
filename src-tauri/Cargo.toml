@@ -1,7 +1,7 @@
 [package]
 name = "app"
-version = "2.1.1"
-description = "A simple desktop application template combining Tauri 2 with Svelte 5 and shadcn-svelte with a basic ci/cd implemented."
+version = "2.2.0"
+description = "Altec Network Operations Center desktop dashboard."
 authors = ["Alysonhower Veras Vieira"]
 license = "MIT"
 repository = "alysonhower/tauri2-svelte5-shadcn"
@@ -15,7 +15,7 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.6.2", features = [] }
+tauri-build = { version = "2.7.1", features = [] }
 
 [dependencies]
 serde_json = "1.0"

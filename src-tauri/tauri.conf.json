@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "tauri2-svelte5-shadcn",
-  "version": "2.1.1",
+  "productName": "Altec NOC",
+  "version": "2.2.0",
   "identifier": "com.tauri2-svelte5-shadcn.dev",
   "build": {
     "frontendDist": "../dist",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "tauri2-svelte5-shadcn",
+        "title": "Altec Network Operations Center",
         "width": 1400,
         "height": 900,
         "resizable": true,

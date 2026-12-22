@@ -97,13 +97,7 @@ class NocStore {
 		if (this.timer) return;
 		this.timer = setInterval(() => {
 			this.scheduleNow = Date.now();
-			if (
-				shouldAutoPoll(
-					this.paused,
-					dashboard.doc.pollSchedule,
-					new Date(this.scheduleNow)
-				)
-			) {
+			if (shouldAutoPoll(this.paused, dashboard.doc.pollSchedule, new Date(this.scheduleNow))) {
 				void this.pollAll();
 			}
 		}, POLL_MS);
@@ -273,7 +267,10 @@ class NocStore {
 				this.fetchJson(ENDPOINTS.pax8Companies),
 				this.fetchJson(ENDPOINTS.pax8Subscriptions)
 			]);
-			this.businessSnap = { ...parsePax8(companies, subscriptions), updated: new Date().toISOString() };
+			this.businessSnap = {
+				...parsePax8(companies, subscriptions),
+				updated: new Date().toISOString()
+			};
 		} catch (error) {
 			this.businessSnap = null;
 			this.business = { loading: false, error: String(error), stats: [] };

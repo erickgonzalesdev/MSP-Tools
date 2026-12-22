@@ -7,11 +7,13 @@ See `proposal.md` for motivation. Branding already stores `logoDataUrl` and rend
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the header logo readable on the wall.
 - Let Branding choose beside-title or middle-top placement.
 - Persist placement with the existing branding document.
 
 **Non-Goals:**
+
 - Changing the 200 KB upload limit.
 - A separate kiosk-only logo.
 
