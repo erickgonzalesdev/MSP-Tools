@@ -39,7 +39,12 @@ export function ticketPressure(zone: ZoneState): ChartSlice[] {
 	return [
 		{ id: 'overdue', label: 'Overdue', value: statNumber(zone, 'Overdue'), tone: 'critical' },
 		{ id: 'unassigned', label: 'Unassigned', value: statNumber(zone, 'Unassigned'), tone: 'warn' },
-		{ id: 'waiting-us', label: 'Waiting on us', value: statNumber(zone, 'Waiting on us'), tone: 'neutral' },
+		{
+			id: 'waiting-us',
+			label: 'Waiting on us',
+			value: statNumber(zone, 'Waiting on us'),
+			tone: 'neutral'
+		},
 		{
 			id: 'waiting-client',
 			label: 'Waiting on client',
@@ -76,7 +81,12 @@ export function renewalUrgency(renewals: Renewal[]): ChartSlice[] {
 	const within45 = renewalsWithin(renewals, 45).length;
 	const within14 = renewalsWithin(renewals, 14).length;
 	return [
-		{ id: 'renew-14', label: 'Renewals ≤14d', value: within14, tone: within14 > 0 ? 'critical' : 'ok' },
+		{
+			id: 'renew-14',
+			label: 'Renewals ≤14d',
+			value: within14,
+			tone: within14 > 0 ? 'critical' : 'ok'
+		},
 		{ id: 'renew-45', label: 'Renewals ≤45d', value: within45, tone: within45 > 0 ? 'warn' : 'ok' }
 	];
 }

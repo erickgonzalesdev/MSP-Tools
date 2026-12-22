@@ -7,12 +7,14 @@ See `proposal.md` for motivation. `noc.start()` polls immediately and then every
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Let the operator set start, end, days, and timezone in the app.
 - Poll only inside that window.
 - Keep the last snapshot visible outside the window.
 - Resume automatically when the window opens again.
 
 **Non-Goals:**
+
 - Polling while the page is closed.
 - Changing the 60-second interval.
 

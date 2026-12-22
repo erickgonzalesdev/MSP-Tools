@@ -135,9 +135,7 @@ describe('noc polling and alerts', () => {
 			{ id: 2, severity: 'critical', subject: 'New beacon', organization_id: 1 }
 		];
 		await noc.pollAll();
-		expect(noc.criticalAlert).toEqual([
-			{ id: '2', client: 'Northwind', summary: 'New beacon' }
-		]);
+		expect(noc.criticalAlert).toEqual([{ id: '2', client: 'Northwind', summary: 'New beacon' }]);
 
 		noc.criticalAlert = null;
 		incidents = [
@@ -150,7 +148,8 @@ describe('noc polling and alerts', () => {
 
 	it('still raises the visual alert when sound is muted', async () => {
 		dashboard.setAlertMuted(true);
-		let incidents: { id: number; severity: string; subject: string; organization_id: number }[] = [];
+		let incidents: { id: number; severity: string; subject: string; organization_id: number }[] =
+			[];
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(async (url: string) => {

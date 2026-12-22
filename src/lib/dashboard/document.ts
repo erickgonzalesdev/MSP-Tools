@@ -45,7 +45,9 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 		pages[pageId] = page;
 	}
 
-	return ensureNowPlaying(migrateWallboard({ version: 1, branding, pages, pollSchedule, alertMuted }));
+	return ensureNowPlaying(
+		migrateWallboard({ version: 1, branding, pages, pollSchedule, alertMuted })
+	);
 }
 
 export function migrateWallboard(document: DashboardDocument): DashboardDocument {

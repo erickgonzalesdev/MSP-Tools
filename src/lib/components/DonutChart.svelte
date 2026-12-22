@@ -47,7 +47,15 @@
 					? 'h-24 w-24 shrink-0 min-[2200px]:h-36 min-[2200px]:w-36 min-[3000px]:h-44 min-[3000px]:w-44'
 					: 'h-24 w-24 shrink-0'}
 	>
-		<circle cx="48" cy="48" r={radius} fill="none" stroke="currentColor" class="text-border" stroke-width="12" />
+		<circle
+			cx="48"
+			cy="48"
+			r={radius}
+			fill="none"
+			stroke="currentColor"
+			class="text-border"
+			stroke-width="12"
+		></circle>
 		{#each arcs as arc (arc.id)}
 			{#if arc.length > 0}
 				<circle
@@ -60,14 +68,20 @@
 					stroke-dasharray="{arc.length} {circumference - arc.length}"
 					stroke-dashoffset={-arc.offset}
 					transform="rotate(-90 48 48)"
-				/>
+				></circle>
 			{/if}
 		{/each}
-		<text x="48" y="52" text-anchor="middle" class="fill-foreground text-base font-semibold">{total}</text>
+		<text x="48" y="52" text-anchor="middle" class="fill-foreground text-base font-semibold"
+			>{total}</text
+		>
 	</svg>
 	<figcaption class="min-w-0">
 		{#if !tight}
-			<div class="text-muted-foreground mb-1 truncate font-medium tracking-wide uppercase {wall ? 'text-base min-[2200px]:text-lg' : 'text-xs'}">
+			<div
+				class="text-muted-foreground mb-1 truncate font-medium tracking-wide uppercase {wall
+					? 'text-base min-[2200px]:text-lg'
+					: 'text-xs'}"
+			>
 				{title}
 			</div>
 		{/if}
@@ -84,10 +98,11 @@
 			{#each slices as slice (slice.id)}
 				<li class="flex items-center justify-between gap-2">
 					<span class="flex min-w-0 items-center gap-2">
-						<span class="inline-block h-2 w-2 shrink-0" style:background={toneFill(slice.tone)}></span>
+						<span class="inline-block h-2 w-2 shrink-0" style:background={toneFill(slice.tone)}
+						></span>
 						<span class="truncate">{slice.label}</span>
 					</span>
-					<span class="shrink-0 tabular-nums font-medium">{slice.value}</span>
+					<span class="shrink-0 font-medium tabular-nums">{slice.value}</span>
 				</li>
 			{/each}
 		</ul>
