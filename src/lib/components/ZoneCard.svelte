@@ -10,6 +10,7 @@
 		tenantScoreBars,
 		ticketPressure
 	} from '$lib/visuals';
+	import type { ScreenFit } from '$lib/dashboard/screenFit';
 	import * as Card from '$lib/components/ui/card';
 	import BarList from './BarList.svelte';
 	import ContextList from './ContextList.svelte';
@@ -24,23 +25,19 @@
 	let {
 		title,
 		zone,
-		compact = false,
-		wall = false,
-		short = false,
-		tight = false,
-		roomy = false
+		fit
 	}: {
 		title: string;
 		zone: ZoneState;
-		compact?: boolean;
-		wall?: boolean;
-		short?: boolean;
-		tight?: boolean;
-		roomy?: boolean;
+		fit: ScreenFit;
 	} = $props();
 
-	const dense = $derived(compact || wall);
-	const listLimit = $derived(roomy ? 3 : dense ? 1 : 8);
+	const fitted = $derived(fit.fitted);
+	const dense = $derived(fitted);
+	const wall = $derived(fitted && fit.height >= 900);
+	const short = $derived(fitted && fit.shortRows);
+	const tight = $derived(fitted && fit.compactCharts);
+	const listLimit = $derived(fitted ? fit.listLimit : 8);
 	const affected = $derived(affectedClients(zone.rollups ?? []));
 	const lowScore = $derived(sortTenantScores(zone.lowScoreRows ?? []));
 	const lowMfa = $derived(sortTenantScores(zone.lowMfaRows ?? []));
@@ -60,40 +57,63 @@
 <Card.Root class="flex h-full min-h-0 flex-col gap-2 overflow-hidden py-2" data-zone={title}>
 	<Card.Header class="px-3">
 		<div class="flex items-baseline justify-between gap-3">
-			<Card.Title class={wall ? 'text-3xl min-[2200px]:text-4xl min-[3000px]:text-5xl' : ''}>{title}</Card.Title>
+			<Card.Title style="font-size: {fitted ? fit.titlePx : 18}px">{title}</Card.Title>
 			{#if updated}
-				<span class="text-muted-foreground shrink-0 {wall ? 'text-base' : 'text-xs'}">Updated {updated}</span>
+				<span class="text-muted-foreground shrink-0" style:font-size="{fitted ? fit.labelPx : 12}px">Updated {updated}</span>
 			{/if}
 		</div>
 		{#if zone.loading}
 			<Card.Description>Loading…</Card.Description>
 		{:else if zone.error}
 			<Card.Description class="text-destructive">{zone.error}</Card.Description>
-		{:else if zone.notes?.length && !wall}
-			<Card.Description class={wall ? 'text-sm' : ''}>{zone.notes.join(' · ')}</Card.Description>
+		{:else if zone.notes?.length && !fitted}
+			<Card.Description>{zone.notes.join(' · ')}</Card.Description>
 		{/if}
 	</Card.Header>
 	<Card.Content class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 {short ? 'gap-1.5' : 'gap-2'}">
 		{#if !zone.loading && !zone.error}
 			<div
-				class="grid gap-1.5 {zone.tickets && wall
+				class="grid gap-1.5 {zone.tickets && fitted
 					? 'grid-cols-3 xl:grid-cols-6'
-					: zone.stats.length > 4
-						? 'grid-cols-2 xl:grid-cols-4'
-						: 'grid-cols-2 xl:grid-cols-4'}"
+					: 'grid-cols-2 xl:grid-cols-4'}"
 			>
-				{#each short && zone.lowScoreRows ? zone.stats.slice(0, 4) : zone.stats as stat (stat.label)}
-					<KpiTile label={stat.label} value={stat.value} tone={stat.tone} {wall} {short} />
+				{#each zone.stats as stat (stat.label)}
+					<KpiTile
+						label={stat.label}
+						value={stat.value}
+						tone={stat.tone}
+						{wall}
+						{short}
+						{fitted}
+						kpiPx={fit.kpiPx}
+						labelPx={fit.labelPx}
+					/>
 				{/each}
 			</div>
 
-			{#if zone.rollups}
+			{#if zone.rollups && fitted && !fit.showCharts}
+				<p class="truncate" style:font-size="{fit.rowPx}px">
+					{affected[0]
+						? `${affected[0].client} · ${affected[0].offline} offline · ${affected[0].warning} warning`
+						: 'No clients currently have offline or warning devices.'}
+				</p>
+			{:else if zone.rollups}
 				<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
-					<DonutChart title="Device health" slices={networkMix(zone)} {wall} {tight} />
+					<DonutChart
+						title="Device health"
+						slices={networkMix(zone)}
+						{wall}
+						{tight}
+						{fitted}
+						rowPx={fit.rowPx}
+					/>
 					<BarList
 						title="Clients with device issues"
-						rows={clientIssueBars(zone.rollups, tight ? 1 : short ? 2 : roomy ? 4 : dense ? 3 : 4)}
+						rows={clientIssueBars(zone.rollups, fitted ? fit.chartRows : 4)}
 						{wall}
+						{fitted}
+						rowPx={fit.rowPx}
+						labelPx={fit.labelPx}
 					/>
 				</div>
 				{#if !dense}
@@ -116,34 +136,40 @@
 			{/if}
 
 			{#if zone.tickets}
-				{#if !tight}
+				{#if (!fitted || fit.showCharts) && !tight}
 					<BarList
 						title="Ticket pressure"
-						rows={short ? ticketPressure(zone).slice(0, 2) : wall ? ticketPressure(zone).slice(0, 4) : ticketPressure(zone)}
+						rows={fitted ? ticketPressure(zone).slice(0, fit.chartRows) : ticketPressure(zone)}
 						max={Number(zone.stats.find((stat) => stat.label === 'Open')?.value) || undefined}
 						{wall}
+						{fitted}
+						rowPx={fit.rowPx}
+						labelPx={fit.labelPx}
 					/>
 				{/if}
-				{#if !wall}
+				{#if !fitted}
 					<p class="text-muted-foreground text-xs">
 						Pressure counts can overlap. The urgent list is the current Halo slice, not every open ticket.
 					</p>
 				{/if}
-				<TicketList tickets={zone.tickets} limit={listLimit} {wall} {short} />
+				<TicketList tickets={zone.tickets} limit={listLimit} {wall} {short} {fitted} rowPx={fit.rowPx} />
 			{/if}
 
 			{#if zone.lowScoreRows}
-				<div class="flex flex-wrap items-end gap-4">
-					<Gauge
-						label="Secure Score"
-						value={secureScore}
-						tone={scoreTone(secureScore, 70, 50)}
-						{wall}
-					/>
-					<Gauge label="MFA" value={mfaPercent} tone={scoreTone(mfaPercent, 70)} {wall} />
-				</div>
-				{#if short}
-					<p class="truncate text-lg min-[2200px]:text-xl">
+				{#if !fitted || fit.showCharts}
+					<div class="flex flex-wrap items-end gap-4">
+						<Gauge
+							label="Secure Score"
+							value={secureScore}
+							tone={scoreTone(secureScore, 70, 50)}
+							{wall}
+							{fitted}
+						/>
+						<Gauge label="MFA" value={mfaPercent} tone={scoreTone(mfaPercent, 70)} {wall} {fitted} />
+					</div>
+				{/if}
+				{#if short || (fitted && !fit.showCharts)}
+					<p class="truncate" style:font-size="{fitted ? fit.rowPx : 16}px">
 						Lowest score: {lowScore[0] ? `${lowScore[0].tenant} ${lowScore[0].value}%` : 'None'}
 						· Lowest MFA: {lowMfa[0] ? `${lowMfa[0].tenant} ${lowMfa[0].value}%` : 'None'}
 					</p>
@@ -151,17 +177,23 @@
 					<div class="grid min-h-0 gap-3 {dense ? 'grid-cols-2' : 'md:grid-cols-2'}">
 						<BarList
 							title="Lowest Secure Score"
-							rows={tenantScoreBars(lowScore, roomy ? 4 : dense ? 3 : 4)}
+							rows={tenantScoreBars(lowScore, fitted ? fit.chartRows : 4)}
 							max={100}
 							suffix="%"
 							{wall}
+							{fitted}
+							rowPx={fit.rowPx}
+							labelPx={fit.labelPx}
 						/>
 						<BarList
 							title="Lowest MFA"
-							rows={tenantScoreBars(lowMfa, roomy ? 4 : dense ? 3 : 4)}
+							rows={tenantScoreBars(lowMfa, fitted ? fit.chartRows : 4)}
 							max={100}
 							suffix="%"
 							{wall}
+							{fitted}
+							rowPx={fit.rowPx}
+							labelPx={fit.labelPx}
 						/>
 					</div>
 				{/if}
@@ -208,10 +240,24 @@
 				<IncidentList incidents={zone.incidents} limit={8} />
 			{/if}
 			{#if zone.renewals}
-				{#if !tight}
-					<BarList title="Renewal urgency" rows={renewalUrgency(zone.renewals)} {wall} />
+				{#if (!fitted || fit.showCharts) && !tight}
+					<BarList
+						title="Renewal urgency"
+						rows={renewalUrgency(zone.renewals)}
+						{wall}
+						{fitted}
+						rowPx={fit.rowPx}
+						labelPx={fit.labelPx}
+					/>
 				{/if}
-				<RenewalList renewals={zone.renewals} limit={listLimit} {wall} {short} />
+				<RenewalList
+					renewals={zone.renewals}
+					limit={listLimit}
+					{wall}
+					{short}
+					{fitted}
+					rowPx={fit.rowPx}
+				/>
 			{/if}
 		{/if}
 	</Card.Content>

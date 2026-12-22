@@ -6,8 +6,9 @@
 		label,
 		value,
 		tone,
-		wall = false
-	}: { label: string; value: number | null; tone: Tone; wall?: boolean } = $props();
+		wall = false,
+		fitted = false
+	}: { label: string; value: number | null; tone: Tone; wall?: boolean; fitted?: boolean } = $props();
 
 	const clamped = $derived(value === null ? 0 : Math.max(0, Math.min(100, value)));
 	const radius = 40;
@@ -18,7 +19,7 @@
 <figure class="flex shrink-0 flex-col items-center" aria-label={label}>
 	<svg
 		viewBox="0 0 100 62"
-		class={wall ? 'h-14 w-24 min-[2200px]:h-20 min-[2200px]:w-36' : 'h-16 w-28'}
+		class={fitted ? 'h-12 w-20' : wall ? 'h-14 w-24 min-[2200px]:h-20 min-[2200px]:w-36' : 'h-16 w-28'}
 	>
 		<path
 			d="M10 54 A40 40 0 0 1 90 54"

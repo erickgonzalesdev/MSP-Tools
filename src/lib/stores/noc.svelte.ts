@@ -1,7 +1,14 @@
 // NOC dashboard state: poll Workers, parse payloads, and expose filtered zone views.
 
 import { canonicalClient, inactiveClientSet, isInactiveClient } from '$lib/clients';
+import {
+	CriticalAlertTracker,
+	playCriticalPing,
+	type AlertIncident
+} from '$lib/dashboard/criticalAlert';
+import { shouldAutoPoll } from '$lib/dashboard/pollSchedule';
 import { ENDPOINTS, POLL_MS } from '$lib/endpoints';
+import { dashboard } from '$lib/stores/dashboard.svelte';
 import {
 	mergeNetwork,
 	parseCipp,
@@ -34,6 +41,9 @@ class NocStore {
 	statusFilter = $state<string | null>(null);
 	paused = $state(false);
 	lastPoll = $state<string | null>(null);
+	scheduleNow = $state(Date.now());
+	criticalAlert = $state.raw<AlertIncident[] | null>(null);
+	alertFlash = $state(false);
 
 	private networkSnap = $state.raw<NetworkSnapshot | null>(null);
 	private ticketSnap = $state.raw<TicketSnapshot | null>(null);
@@ -41,6 +51,9 @@ class NocStore {
 	private businessSnap = $state.raw<BusinessSnapshot | null>(null);
 	private inactive = $state.raw<Set<string>>(inactiveClientSet());
 	private timer: ReturnType<typeof setInterval> | null = null;
+	private alertTimer: ReturnType<typeof setTimeout> | null = null;
+	private flashTimer: ReturnType<typeof setTimeout> | null = null;
+	private alertTracker = new CriticalAlertTracker();
 
 	clients = $derived.by(() => {
 		const names: string[] = [];
@@ -79,16 +92,30 @@ class NocStore {
 	});
 
 	start() {
+		this.scheduleNow = Date.now();
 		void this.pollAll();
 		if (this.timer) return;
 		this.timer = setInterval(() => {
-			if (!this.paused) void this.pollAll();
+			this.scheduleNow = Date.now();
+			if (
+				shouldAutoPoll(
+					this.paused,
+					dashboard.doc.pollSchedule,
+					new Date(this.scheduleNow)
+				)
+			) {
+				void this.pollAll();
+			}
 		}, POLL_MS);
 	}
 
 	stop() {
 		if (this.timer) clearInterval(this.timer);
 		this.timer = null;
+		this.clearAlertTimers();
+		this.alertTracker.reset();
+		this.criticalAlert = null;
+		this.alertFlash = false;
 	}
 
 	pause() {
@@ -97,7 +124,14 @@ class NocStore {
 
 	resume() {
 		this.paused = false;
-		void this.pollAll();
+		this.scheduleNow = Date.now();
+		if (shouldAutoPoll(false, dashboard.doc.pollSchedule, new Date(this.scheduleNow))) {
+			void this.pollAll();
+		}
+	}
+
+	armAlertAudio() {
+		void playCriticalPing();
 	}
 
 	setClientFilter(client: string | null) {
@@ -208,6 +242,29 @@ class NocStore {
 			...huntressPart,
 			notes: [...cippPart.notes, ...(incidents ? [] : ['Huntress unavailable'])]
 		};
+
+		if (incidents) this.raiseCriticalAlert(this.alertTracker.observe(huntressPart.incidents));
+	}
+
+	private raiseCriticalAlert(fresh: AlertIncident[]) {
+		if (fresh.length === 0) return;
+		this.criticalAlert = fresh;
+		this.alertFlash = true;
+		this.clearAlertTimers();
+		this.flashTimer = setTimeout(() => {
+			this.alertFlash = false;
+		}, 2000);
+		this.alertTimer = setTimeout(() => {
+			this.criticalAlert = null;
+		}, 8000);
+		if (!dashboard.doc.alertMuted) void playCriticalPing();
+	}
+
+	private clearAlertTimers() {
+		if (this.alertTimer) clearTimeout(this.alertTimer);
+		if (this.flashTimer) clearTimeout(this.flashTimer);
+		this.alertTimer = null;
+		this.flashTimer = null;
 	}
 
 	private async pollBusiness() {

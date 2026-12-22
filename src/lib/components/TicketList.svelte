@@ -6,8 +6,17 @@
 		tickets,
 		limit = 8,
 		wall = false,
-		short = false
-	}: { tickets: Ticket[]; limit?: number; wall?: boolean; short?: boolean } = $props();
+		short = false,
+		fitted = false,
+		rowPx = 14
+	}: {
+		tickets: Ticket[];
+		limit?: number;
+		wall?: boolean;
+		short?: boolean;
+		fitted?: boolean;
+		rowPx?: number;
+	} = $props();
 
 	const capped = $derived(capList(sortTickets(tickets), limit));
 </script>
@@ -23,7 +32,16 @@
 	{:else}
 		<ul class={wall ? 'space-y-0.5' : 'space-y-1'}>
 			{#each capped.items as ticket (ticket.id)}
-				<li class="border px-2 {wall ? (short ? 'py-0.5 text-lg min-[2200px]:text-xl' : 'py-1 text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl') : 'py-1.5 text-sm'}">
+				<li
+					class="border px-2 {fitted
+						? 'py-0.5'
+						: wall
+							? short
+								? 'py-0.5 text-lg min-[2200px]:text-xl'
+								: 'py-1 text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl'
+							: 'py-1.5 text-sm'}"
+					style:font-size={fitted ? `${rowPx}px` : undefined}
+				>
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0">
 							<div class="truncate font-medium">

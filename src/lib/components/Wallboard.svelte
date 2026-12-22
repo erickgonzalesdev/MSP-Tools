@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ScreenFit } from '$lib/dashboard/screenFit';
 	import type { ZoneState } from '$lib/types';
 	import type { DashboardTile } from '$lib/dashboard/types';
 	import { noc } from '$lib/stores/noc.svelte';
@@ -7,18 +8,10 @@
 
 	let {
 		tiles,
-		compact = false,
-		wall = false,
-		short = false,
-		tight = false,
-		roomy = false
+		fit
 	}: {
 		tiles: DashboardTile[];
-		compact?: boolean;
-		wall?: boolean;
-		short?: boolean;
-		tight?: boolean;
-		roomy?: boolean;
+		fit: ScreenFit;
 	} = $props();
 
 	const zoneTiles = $derived(tiles.filter((tile) => tile.kind === 'zone' && tile.zone));
@@ -32,17 +25,19 @@
 	}
 </script>
 
-<div class={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
+<div class={fit.fitted ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 	<div
-		class={compact
-			? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
+		class={fit.fitted
+			? fit.stack
+				? 'grid min-h-0 flex-1 grid-cols-1 grid-rows-4 gap-2'
+				: 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
 			: 'grid grid-cols-1 gap-4 lg:grid-cols-2'}
 	>
 		{#each zoneTiles as tile (tile.id)}
-			<ZoneCard title={tile.title} zone={zoneFor(tile)} {compact} {wall} {short} {tight} {roomy} />
+			<ZoneCard title={tile.title} zone={zoneFor(tile)} {fit} />
 		{/each}
 	</div>
-	{#if !compact}
+	{#if !fit.fitted}
 		{#each mediaTiles as tile (tile.id)}
 			<NowPlaying compact />
 		{/each}

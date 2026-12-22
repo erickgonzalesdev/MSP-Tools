@@ -47,6 +47,7 @@ describe('dashboard branding and editing', () => {
 	it('applies saved theme colors to document variables', () => {
 		applyBranding({
 			logoDataUrl: null,
+			logoPlacement: 'start',
 			background: '#102030',
 			card: '#203040',
 			accent: '#40a0ff'
@@ -132,6 +133,93 @@ describe('dashboard branding and editing', () => {
 			'media-now-playing'
 		]);
 		expect(parsed?.pages.wallboard.tiles.at(-1)?.visible).toBe(false);
+	});
+
+	it('loads an older document without logo placement, schedule, or mute', () => {
+		const saved = defaultDocument();
+		const legacy = {
+			version: 1,
+			branding: {
+				logoDataUrl: null,
+				background: null,
+				card: null,
+				accent: null
+			},
+			pages: saved.pages
+		};
+		const parsed = parseDocument(legacy);
+		expect(parsed?.branding.logoPlacement).toBe('start');
+		expect(parsed?.pollSchedule).toBeNull();
+		expect(parsed?.alertMuted).toBe(false);
+	});
+
+	it('exports and imports center logo placement', () => {
+		dashboard.setBranding({ logoPlacement: 'center' });
+		const exported = dashboard.exportJson();
+		dashboard.doc = defaultDocument();
+		expect(dashboard.importJson(exported)).toBe(true);
+		expect(dashboard.doc.branding.logoPlacement).toBe('center');
+	});
+
+	it('keeps a saved logo placement after reload', () => {
+		dashboard.setBranding({ logoPlacement: 'center' });
+		dashboard.doc = defaultDocument();
+		dashboard.load();
+		expect(dashboard.doc.branding.logoPlacement).toBe('center');
+	});
+
+	it('keeps alert mute after reload', () => {
+		dashboard.setAlertMuted(true);
+		dashboard.doc = defaultDocument();
+		dashboard.load();
+		expect(dashboard.doc.alertMuted).toBe(true);
+	});
+
+	it('rejects an invalid schedule and keeps the previous one', () => {
+		expect(
+			dashboard.setPollSchedule({
+				start: '08:00',
+				end: '17:00',
+				days: [1, 2, 3, 4, 5],
+				timeZone: 'America/Chicago'
+			})
+		).toBe(true);
+		expect(
+			dashboard.setPollSchedule({
+				start: '08:00',
+				end: '08:00',
+				days: [1],
+				timeZone: 'America/Chicago'
+			})
+		).toBe(false);
+		expect(dashboard.doc.pollSchedule?.end).toBe('17:00');
+		expect(
+			dashboard.setPollSchedule({
+				start: '08:00',
+				end: '17:00',
+				days: [1],
+				timeZone: 'Not/AZone'
+			})
+		).toBe(false);
+		expect(dashboard.doc.pollSchedule?.timeZone).toBe('America/Chicago');
+	});
+
+	it('exports and imports the workday schedule', () => {
+		dashboard.setPollSchedule({
+			start: '07:30',
+			end: '16:30',
+			days: [1, 2, 3, 4, 5],
+			timeZone: 'America/Chicago'
+		});
+		const exported = dashboard.exportJson();
+		dashboard.doc = defaultDocument();
+		expect(dashboard.importJson(exported)).toBe(true);
+		expect(dashboard.doc.pollSchedule).toEqual({
+			start: '07:30',
+			end: '16:30',
+			days: [1, 2, 3, 4, 5],
+			timeZone: 'America/Chicago'
+		});
 	});
 
 	it('adds the now-playing tile to a saved layout that does not have one', () => {

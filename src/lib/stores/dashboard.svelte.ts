@@ -1,12 +1,14 @@
 import { defaultDocument, moveTile, parseDocument } from '$lib/dashboard/document';
 import { hashForPage, pageFromHash } from '$lib/dashboard/pages';
+import { scheduleError } from '$lib/dashboard/pollSchedule';
 import { applyBranding } from '$lib/dashboard/theme';
 import {
 	MAX_LOGO_BYTES,
 	STORAGE_KEY,
 	type Branding,
 	type DashboardDocument,
-	type PageId
+	type PageId,
+	type PollSchedule
 } from '$lib/dashboard/types';
 
 class DashboardStore {
@@ -14,8 +16,10 @@ class DashboardStore {
 	pageId = $state<PageId>('classic');
 	editing = $state(false);
 	brandingOpen = $state(false);
+	scheduleOpen = $state(false);
 	logoError = $state<string | null>(null);
 	importError = $state<string | null>(null);
+	scheduleError = $state<string | null>(null);
 
 	page = $derived(this.doc.pages[this.pageId]);
 	visibleTiles = $derived(this.page.tiles.filter((tile) => tile.visible));
@@ -72,6 +76,30 @@ class DashboardStore {
 		}
 		const logoDataUrl = await readFileAsDataUrl(file);
 		this.setBranding({ logoDataUrl });
+	}
+
+	setAlertMuted(alertMuted: boolean) {
+		this.doc = { ...this.doc, alertMuted };
+		this.persist();
+	}
+
+	setPollSchedule(schedule: PollSchedule | null): boolean {
+		this.scheduleError = null;
+		if (schedule) {
+			const error = scheduleError(schedule);
+			if (error) {
+				this.scheduleError = error;
+				return false;
+			}
+		}
+		this.doc = {
+			...this.doc,
+			pollSchedule: schedule
+				? { ...schedule, days: [...new Set(schedule.days)].sort((a, b) => a - b) }
+				: null
+		};
+		this.persist();
+		return true;
 	}
 
 	exportJson(): string {
