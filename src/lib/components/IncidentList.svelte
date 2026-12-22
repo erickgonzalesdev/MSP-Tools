@@ -42,15 +42,21 @@
 		<ul class="space-y-1">
 			{#each capped.items as incident (incident.id)}
 				<li
-					class="border px-2 {fitted ? 'py-0.5' : 'py-1.5'} {fitted
-						? ''
+					class="border px-2 {fitted
+						? 'flex items-center overflow-hidden py-0'
 						: wall
-							? 'text-base'
-							: 'text-sm'}"
+							? 'py-1.5 text-base'
+							: 'py-1.5 text-sm'}"
 					style:font-size={fitted ? `${rowPx}px` : undefined}
+					style:height={fitted ? `${rowPx + 12}px` : undefined}
 				>
-					<div class="flex items-baseline justify-between gap-3">
-						<div class="min-w-0 truncate font-medium">{incident.summary}</div>
+					<div class="flex w-full items-center justify-between gap-3">
+						<div class="min-w-0 truncate font-medium">
+							{incident.summary}
+							{#if fitted}
+								<span class="text-muted-foreground font-normal"> · {incident.client}</span>
+							{/if}
+						</div>
 						<span class="shrink-0 uppercase {severityClass(incident.severity)}"
 							>{incident.severity ?? 'unknown'}</span
 						>
@@ -62,13 +68,6 @@
 								: 'text-xs'}"
 						>
 							<span class="truncate">{incident.client}</span>
-						</div>
-					{:else}
-						<div
-							class="text-muted-foreground truncate"
-							style:font-size="{Math.max(11, rowPx - 2)}px"
-						>
-							{incident.client}
 						</div>
 					{/if}
 				</li>

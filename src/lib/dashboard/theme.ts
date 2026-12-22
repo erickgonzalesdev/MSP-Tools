@@ -8,7 +8,9 @@ const THEME_VARS = [
 	'--primary',
 	'--primary-foreground',
 	'--accent',
-	'--ring'
+	'--ring',
+	'--muted-foreground',
+	'--border'
 ] as const;
 
 export function applyBranding(branding: Branding, root: HTMLElement = document.documentElement) {
@@ -30,6 +32,13 @@ export function applyBranding(branding: Branding, root: HTMLElement = document.d
 		root.style.setProperty('--accent', branding.accent);
 		root.style.setProperty('--ring', branding.accent);
 		root.style.setProperty('--primary-foreground', contrastForeground(branding.accent));
+	}
+
+	const surface = branding.card || branding.background;
+	if (surface) {
+		const lightSurface = contrastForeground(surface) === '#0f172a';
+		root.style.setProperty('--muted-foreground', lightSurface ? '#3f3f46' : '#a1a1aa');
+		root.style.setProperty('--border', lightSurface ? '#d4d4d8' : 'rgb(255 255 255 / 0.12)');
 	}
 }
 

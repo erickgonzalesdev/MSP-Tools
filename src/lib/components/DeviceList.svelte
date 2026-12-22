@@ -46,26 +46,25 @@
 		<ul class={fitted ? 'space-y-1' : 'space-y-2'}>
 			{#each capped.items as device (device.id)}
 				<li
-					class="flex items-start justify-between gap-3 border {fitted
-						? 'px-2 py-0.5'
-						: 'px-3 py-2 text-sm'}"
+					class="flex items-center justify-between gap-3 border {fitted
+						? 'overflow-hidden px-2 py-0'
+						: 'items-start px-3 py-2 text-sm'}"
 					style:font-size={fitted ? `${rowPx}px` : undefined}
+					style:height={fitted ? `${rowPx + 12}px` : undefined}
 				>
 					<div class="min-w-0">
-						<div class="truncate font-medium">{device.name}</div>
+						<div class="truncate font-medium">
+							{device.name}
+							{#if fitted}
+								<span class="text-muted-foreground font-normal"> · {device.client}</span>
+							{/if}
+						</div>
 						{#if !fitted}
 							<div class="text-muted-foreground truncate text-xs">
 								{device.client} · {device.source}{device.role ? ` · ${device.role}` : ''}
 								{#if device.lastContact}
 									· last seen {new Date(device.lastContact).toLocaleString()}
 								{/if}
-							</div>
-						{:else}
-							<div
-								class="text-muted-foreground truncate"
-								style:font-size="{Math.max(11, rowPx - 2)}px"
-							>
-								{device.client} · {device.source}
 							</div>
 						{/if}
 					</div>

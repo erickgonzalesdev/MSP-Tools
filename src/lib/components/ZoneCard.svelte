@@ -11,6 +11,12 @@
 		ticketPressure
 	} from '$lib/visuals';
 	import type { ScreenFit } from '$lib/dashboard/screenFit';
+	import {
+		fittedNetworkBudget,
+		fittedSecurityBudget,
+		fittedTicketBudget,
+		rowsThatFit
+	} from '$lib/dashboard/zoneBudget';
 	import * as Card from '$lib/components/ui/card';
 	import BarList from './BarList.svelte';
 	import ContextList from './ContextList.svelte';
@@ -44,47 +50,34 @@
 	const barPitch = $derived(barH + barGap);
 	const lineH = $derived(fit.rowPx + 16);
 	const linePitch = $derived(lineH + 4);
-	const stackH = $derived(fit.rowPx * 3 + 8);
-	const clientLimit = $derived(
-		fitted ? Math.min(24, Math.max(2, Math.floor((room - 18) / barPitch))) : 4
+	const issueDeviceCount = $derived(
+		(zone.devices ?? []).filter(
+			(device) => device.status === 'offline' || device.status === 'warning'
+		).length
 	);
-	const clientBarCount = $derived(
-		fitted
-			? Math.min(clientLimit, Math.max(clientIssueBars(zone.rollups ?? [], clientLimit).length, 1))
-			: 4
+	const networkBudget = $derived(fittedNetworkBudget(room, barPitch, linePitch, issueDeviceCount));
+	const clientLimit = $derived(fitted ? networkBudget.clientLimit : 4);
+	const deviceLimit = $derived(fitted ? networkBudget.deviceLimit : 8);
+	const ticketBudget = $derived(
+		fittedTicketBudget(room, barPitch, linePitch, fit.showCharts, zone.tickets?.length ?? 0)
 	);
-	const networkChartBlock = $derived(Math.max(92, 18 + clientBarCount * barPitch));
-	const deviceLimit = $derived(
-		fitted ? Math.max(0, Math.min(8, Math.floor((room - networkChartBlock - 26) / stackH))) : 8
+	const pressureCount = $derived(fitted ? ticketBudget.pressureCount : 5);
+	const listLimit = $derived(fitted ? ticketBudget.listLimit : 8);
+	const securityBudget = $derived(
+		fittedSecurityBudget(room, barPitch, linePitch, zone.incidents?.length ?? 0)
 	);
-	const pressureCount = $derived(
-		fitted && fit.showCharts ? Math.min(5, Math.max(3, Math.floor((room * 0.48) / barH))) : 5
-	);
-	const listLimit = $derived.by(() => {
-		if (!fitted) return 8;
-		const pressureBlock = fit.showCharts ? 18 + pressureCount * barPitch : 0;
-		return Math.min(20, Math.max(1, Math.floor((room - pressureBlock - 24) / linePitch)));
-	});
-	const tenantRows = $derived.by(() => {
-		if (!fitted) return 4;
-		const incidentReserve = room >= 250 ? 18 + stackH : 0;
-		return Math.min(12, Math.max(1, Math.floor((room - 76 - 18 - incidentReserve) / barPitch)));
-	});
-	const incidentLimit = $derived.by(() => {
-		if (!fitted) return 8;
-		const leftover = room - 72 - 18 - tenantRows * barPitch - 16;
-		if (leftover < stackH) return 0;
-		return Math.min(4, Math.max(1, Math.floor((leftover - 16) / stackH)));
-	});
+	const tenantRows = $derived(fitted ? securityBudget.tenantRows : 4);
+	const incidentLimit = $derived(fitted ? securityBudget.incidentLimit : 8);
+	const showSecurityGauges = $derived(!fitted || (fit.showCharts && securityBudget.showGauges));
 	const renewalLimit = $derived.by(() => {
 		if (!fitted) return 8;
 		const urgencyBlock = fit.showCharts ? 18 + 2 * barPitch : 0;
-		return Math.min(20, Math.max(1, Math.floor((room - urgencyBlock - 38) / linePitch)));
+		return rowsThatFit(room, urgencyBlock + 28, linePitch, 1, 20);
 	});
 
 	function measureRoom(node: HTMLElement) {
 		const update = () => {
-			measuredRoom = node.clientHeight;
+			measuredRoom = Math.max(0, node.clientHeight - 6);
 		};
 		const observer = new ResizeObserver(update);
 		observer.observe(node);
@@ -126,7 +119,7 @@
 		{/if}
 	</Card.Header>
 	<Card.Content
-		class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 {short ? 'gap-1.5' : 'gap-2'}"
+		class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pb-2 {short ? 'gap-1.5' : 'gap-2'}"
 	>
 		{#if !zone.loading && !zone.error}
 			<div
@@ -203,12 +196,10 @@
 				{/if}
 
 				{#if zone.tickets}
-					{#if !fitted || fit.showCharts}
+					{#if (!fitted || fit.showCharts) && pressureCount > 0}
 						<BarList
 							title="Ticket pressure"
-							rows={fitted
-								? ticketPressure(zone).slice(0, Math.max(pressureCount, fit.showCharts ? 3 : 0))
-								: ticketPressure(zone)}
+							rows={fitted ? ticketPressure(zone).slice(0, pressureCount) : ticketPressure(zone)}
 							max={Number(zone.stats.find((stat) => stat.label === 'Open')?.value) || undefined}
 							{wall}
 							{fitted}
@@ -234,7 +225,7 @@
 				{/if}
 
 				{#if zone.lowScoreRows}
-					{#if !fitted || fit.showCharts}
+					{#if showSecurityGauges}
 						<div class="flex flex-wrap items-end gap-4">
 							<Gauge
 								label="Secure Score"
