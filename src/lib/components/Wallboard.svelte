@@ -5,7 +5,11 @@
 	import NowPlaying from './NowPlaying.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
-	let { tiles, compact = false }: { tiles: DashboardTile[]; compact?: boolean } = $props();
+	let {
+		tiles,
+		compact = false,
+		wall = false
+	}: { tiles: DashboardTile[]; compact?: boolean; wall?: boolean } = $props();
 
 	const zoneTiles = $derived(tiles.filter((tile) => tile.kind === 'zone' && tile.zone));
 	const mediaTiles = $derived(tiles.filter((tile) => tile.kind === 'media'));
@@ -18,14 +22,14 @@
 	}
 </script>
 
-<div class={compact ? 'flex min-h-0 flex-1 flex-col gap-3' : 'flex flex-col gap-4'}>
+<div class={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 	<div
 		class={compact
-			? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3'
+			? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
 			: 'grid grid-cols-1 gap-4 lg:grid-cols-2'}
 	>
 		{#each zoneTiles as tile (tile.id)}
-			<ZoneCard title={tile.title} zone={zoneFor(tile)} {compact} />
+			<ZoneCard title={tile.title} zone={zoneFor(tile)} {compact} {wall} />
 		{/each}
 	</div>
 	{#each mediaTiles as tile (tile.id)}

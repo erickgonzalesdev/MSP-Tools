@@ -216,7 +216,7 @@ class NocStore {
 				this.fetchJson(ENDPOINTS.pax8Companies),
 				this.fetchJson(ENDPOINTS.pax8Subscriptions)
 			]);
-			this.businessSnap = parsePax8(companies, subscriptions);
+			this.businessSnap = { ...parsePax8(companies, subscriptions), updated: new Date().toISOString() };
 		} catch (error) {
 			this.businessSnap = null;
 			this.business = { loading: false, error: String(error), stats: [] };
@@ -435,7 +435,8 @@ class NocStore {
 					tone: renewalsSoon > 0 ? 'critical' : 'ok'
 				}
 			],
-			renewals
+			renewals,
+			updated: snapshot.updated
 		};
 	}
 }
