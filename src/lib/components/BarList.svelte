@@ -7,14 +7,29 @@
 		rows,
 		max,
 		wall = false,
-		suffix = ''
-	}: { title: string; rows: ChartSlice[]; max?: number; wall?: boolean; suffix?: string } = $props();
+		suffix = '',
+		fitted = false,
+		rowPx = 14,
+		labelPx = 12
+	}: {
+		title: string;
+		rows: ChartSlice[];
+		max?: number;
+		wall?: boolean;
+		suffix?: string;
+		fitted?: boolean;
+		rowPx?: number;
+		labelPx?: number;
+	} = $props();
 
 	const ceiling = $derived(max ?? Math.max(1, ...rows.map((row) => row.value)));
 </script>
 
 <div class="min-w-0">
-	<div class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {wall ? 'text-base min-[2200px]:text-lg min-[3000px]:text-xl' : 'text-xs'}">
+	<div
+		class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {fitted ? '' : wall ? 'text-base min-[2200px]:text-lg min-[3000px]:text-xl' : 'text-xs'}"
+		style:font-size={fitted ? `${labelPx}px` : undefined}
+	>
 		{title}
 	</div>
 	{#if rows.length === 0}
@@ -23,7 +38,10 @@
 		<ul class={wall ? 'space-y-0.5' : 'space-y-1'}>
 			{#each rows as row (row.id)}
 				<li class="min-w-0">
-					<div class="flex items-baseline justify-between gap-2 leading-tight {wall ? 'text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl' : 'text-sm'}">
+					<div
+						class="flex items-baseline justify-between gap-2 leading-tight {fitted ? '' : wall ? 'text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl' : 'text-sm'}"
+						style:font-size={fitted ? `${rowPx}px` : undefined}
+					>
 						<span class="min-w-0 truncate">{row.label}</span>
 						<span class="shrink-0 tabular-nums font-medium">{row.value}{suffix}</span>
 					</div>

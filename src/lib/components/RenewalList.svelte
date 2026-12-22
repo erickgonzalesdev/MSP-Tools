@@ -6,8 +6,17 @@
 		renewals,
 		limit = 8,
 		wall = false,
-		short = false
-	}: { renewals: Renewal[]; limit?: number; wall?: boolean; short?: boolean } = $props();
+		short = false,
+		fitted = false,
+		rowPx = 14
+	}: {
+		renewals: Renewal[];
+		limit?: number;
+		wall?: boolean;
+		short?: boolean;
+		fitted?: boolean;
+		rowPx?: number;
+	} = $props();
 
 	const capped = $derived(capList(sortRenewals(renewals), limit));
 </script>
@@ -23,7 +32,10 @@
 	{:else}
 		<ul class="space-y-1">
 			{#each capped.items as renewal (renewal.id)}
-				<li class="border px-2 py-1.5 {wall ? 'text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl' : 'text-sm'}">
+				<li
+					class="border px-2 py-1.5 {fitted ? '' : wall ? 'text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl' : 'text-sm'}"
+					style:font-size={fitted ? `${rowPx}px` : undefined}
+				>
 					<div class="flex items-baseline justify-between gap-3">
 						<div class="min-w-0 truncate font-medium">
 							{renewal.product}

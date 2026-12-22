@@ -6,8 +6,17 @@
 		title,
 		slices,
 		wall = false,
-		tight = false
-	}: { title: string; slices: ChartSlice[]; wall?: boolean; tight?: boolean } = $props();
+		tight = false,
+		fitted = false,
+		rowPx = 14
+	}: {
+		title: string;
+		slices: ChartSlice[];
+		wall?: boolean;
+		tight?: boolean;
+		fitted?: boolean;
+		rowPx?: number;
+	} = $props();
 
 	const total = $derived(slices.reduce((sum, slice) => sum + slice.value, 0));
 	const radius = 36;
@@ -28,11 +37,15 @@
 <figure class="flex min-w-0 items-center gap-2" aria-label={title}>
 	<svg
 		viewBox="0 0 96 96"
-		class={tight
-			? 'h-16 w-16 shrink-0'
-			: wall
-				? 'h-24 w-24 shrink-0 min-[2200px]:h-36 min-[2200px]:w-36 min-[3000px]:h-44 min-[3000px]:w-44'
-				: 'h-24 w-24 shrink-0'}
+		class={fitted
+			? tight
+				? 'h-14 w-14 shrink-0'
+				: 'h-20 w-20 shrink-0'
+			: tight
+				? 'h-16 w-16 shrink-0'
+				: wall
+					? 'h-24 w-24 shrink-0 min-[2200px]:h-36 min-[2200px]:w-36 min-[3000px]:h-44 min-[3000px]:w-44'
+					: 'h-24 w-24 shrink-0'}
 	>
 		<circle cx="48" cy="48" r={radius} fill="none" stroke="currentColor" class="text-border" stroke-width="12" />
 		{#each arcs as arc (arc.id)}
@@ -59,11 +72,14 @@
 			</div>
 		{/if}
 		<ul
-			class={tight
-				? 'space-y-0 text-sm leading-tight'
-				: wall
-					? 'space-y-0.5 text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl'
-					: 'space-y-0.5 text-sm'}
+			class={fitted
+				? 'space-y-0 leading-tight'
+				: tight
+					? 'space-y-0 text-sm leading-tight'
+					: wall
+						? 'space-y-0.5 text-lg min-[2200px]:text-2xl min-[3000px]:text-3xl'
+						: 'space-y-0.5 text-sm'}
+			style:font-size={fitted ? `${rowPx}px` : undefined}
 		>
 			{#each slices as slice (slice.id)}
 				<li class="flex items-center justify-between gap-2">

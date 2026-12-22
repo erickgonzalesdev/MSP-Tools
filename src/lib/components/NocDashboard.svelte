@@ -1,56 +1,49 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { prefersReducedMotion } from '$lib/dashboard/criticalAlert';
+	import { pollStatusText } from '$lib/dashboard/pollSchedule';
+	import { measureScreenFit } from '$lib/dashboard/screenFit';
 	import { dashboard } from '$lib/stores/dashboard.svelte';
 	import { noc } from '$lib/stores/noc.svelte';
 	import type { ZoneId } from '$lib/dashboard/types';
-	import { isWallFit } from '$lib/dashboard/wallFit';
 	import BrandingPanel from './BrandingPanel.svelte';
 	import FilterBar from './FilterBar.svelte';
 	import NowPlaying from './NowPlaying.svelte';
+	import SchedulePanel from './SchedulePanel.svelte';
 	import Wallboard from './Wallboard.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
 	let innerWidth = $state(0);
 	let innerHeight = $state(0);
-	let screenWidth = $state(0);
-	let screenHeight = $state(0);
-	let devicePixelRatio = $state(1);
-	let fullscreen = $state(false);
 
-	const wallFit = $derived(
-		isWallFit({
+	const panelOpen = $derived(
+		!kiosk && (dashboard.brandingOpen || dashboard.scheduleOpen)
+	);
+	const fit = $derived(
+		measureScreenFit({
 			innerWidth,
 			innerHeight,
-			screenWidth,
-			screenHeight,
-			devicePixelRatio,
-			fullscreen,
-			kiosk
+			editing: dashboard.editing,
+			panelOpen
 		})
 	);
-	const lockViewport = $derived(wallFit && !dashboard.editing && !(dashboard.brandingOpen && !kiosk));
-	const wall = $derived(wallFit && !dashboard.editing);
-	const shortWall = $derived(wall && innerHeight < 980);
-	const tightWall = $derived(wall && innerHeight < 760);
-	const roomyWall = $derived(wall && innerHeight >= 1200);
 	const zoneTiles = $derived(
 		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
 	);
 	const mediaTiles = $derived(dashboard.visibleTiles.filter((tile) => tile.kind === 'media'));
-
-	function syncScreen() {
-		screenWidth = window.screen.width;
-		screenHeight = window.screen.height;
-		devicePixelRatio = window.devicePixelRatio || 1;
-		fullscreen = Boolean(document.fullscreenElement);
-	}
+	const centeredLogo = $derived(
+		Boolean(dashboard.doc.branding.logoDataUrl) && dashboard.doc.branding.logoPlacement === 'center'
+	);
+	const pollLabel = $derived(
+		pollStatusText(noc.paused, dashboard.doc.pollSchedule, new Date(noc.scheduleNow))
+	);
+	const flashScreen = $derived(noc.alertFlash && !prefersReducedMotion());
 
 	onMount(() => {
 		dashboard.load();
 		noc.start();
-		syncScreen();
 	});
 	onDestroy(() => noc.stop());
 
@@ -66,53 +59,68 @@
 		if (kiosk) {
 			dashboard.setEditing(false);
 			dashboard.brandingOpen = false;
+			dashboard.scheduleOpen = false;
 			await document.documentElement.requestFullscreen?.().catch(() => undefined);
 		} else if (document.fullscreenElement) {
 			await document.exitFullscreen?.().catch(() => undefined);
 		}
 	}
+
+	function toggleMute() {
+		dashboard.setAlertMuted(!dashboard.doc.alertMuted);
+		noc.armAlertAudio();
+	}
 </script>
 
-<svelte:window
-	onhashchange={() => dashboard.syncHash()}
-	onresize={syncScreen}
-	bind:innerWidth
-	bind:innerHeight
-	bind:devicePixelRatio
-/>
-<svelte:document onfullscreenchange={syncScreen} />
+<svelte:window onhashchange={() => dashboard.syncHash()} bind:innerWidth bind:innerHeight />
 
 <div
 	class={[
 		'flex flex-col gap-3 p-3',
-		lockViewport ? 'h-dvh overflow-hidden' : 'min-h-screen',
-		kiosk ? 'bg-background' : ''
+		fit.fitted ? 'h-dvh overflow-hidden' : 'min-h-screen',
+		kiosk ? 'bg-background' : '',
+		flashScreen ? 'alert-flash' : ''
 	]}
-	data-wall-fit={wallFit ? 'true' : 'false'}
+	data-screen-fit={fit.fitted ? 'true' : 'false'}
 >
-	<header class="flex shrink-0 flex-wrap items-center justify-between gap-3">
-		<div class="flex items-center gap-3">
-			{#if dashboard.doc.branding.logoDataUrl}
+	<header
+		class={centeredLogo
+			? 'grid shrink-0 grid-cols-1 items-center gap-3 md:grid-cols-[1fr_auto_1fr]'
+			: 'flex shrink-0 flex-wrap items-center justify-between gap-3'}
+	>
+		<div class="flex min-w-0 items-center gap-3">
+			{#if dashboard.doc.branding.logoDataUrl && !centeredLogo}
 				<img
 					src={dashboard.doc.branding.logoDataUrl}
 					alt="Dashboard logo"
-					class="h-10 w-10 object-contain"
+					class="w-auto object-contain"
+					style:height="{fit.logoPx}px"
+					style:max-width="{fit.logoPx * 3}px"
 				/>
 			{/if}
-			<div>
-				<h1 class="font-semibold tracking-tight {wall ? 'text-3xl min-[2200px]:text-4xl min-[3000px]:text-5xl' : 'text-2xl'}">
+			<div class="min-w-0">
+				<h1 class="font-semibold tracking-tight" style:font-size="{fit.fitted ? fit.titlePx : 24}px">
 					Altec Network Operations Center
 				</h1>
-				<p class="text-muted-foreground {wall ? 'text-base' : 'text-sm'}">
+				<p class="text-muted-foreground" style:font-size="{fit.fitted ? fit.labelPx : 14}px">
 					{dashboard.page.title}
-					· {noc.paused ? 'Polling paused' : 'Polling every 60s'}
+					· {pollLabel}
 					{#if noc.lastPoll}
 						· updated {new Date(noc.lastPoll).toLocaleTimeString()}
 					{/if}
 				</p>
 			</div>
 		</div>
-		<div class="flex flex-wrap gap-2">
+		{#if centeredLogo && dashboard.doc.branding.logoDataUrl}
+			<img
+				src={dashboard.doc.branding.logoDataUrl}
+				alt="Dashboard logo"
+				class="mx-auto w-auto object-contain"
+				style:height="{fit.logoPx}px"
+				style:max-width="{fit.logoPx * 3}px"
+			/>
+		{/if}
+		<div class="flex flex-wrap justify-end gap-2">
 			{#if !kiosk}
 				<Button
 					size="sm"
@@ -133,9 +141,27 @@
 				<Button
 					size="sm"
 					variant={dashboard.brandingOpen ? 'default' : 'outline'}
-					onclick={() => (dashboard.brandingOpen = !dashboard.brandingOpen)}>Branding</Button
+					onclick={() => {
+						dashboard.brandingOpen = !dashboard.brandingOpen;
+						if (dashboard.brandingOpen) dashboard.scheduleOpen = false;
+					}}>Branding</Button
+				>
+				<Button
+					size="sm"
+					variant={dashboard.scheduleOpen ? 'default' : 'outline'}
+					onclick={() => {
+						dashboard.scheduleOpen = !dashboard.scheduleOpen;
+						if (dashboard.scheduleOpen) dashboard.brandingOpen = false;
+					}}>Schedule</Button
 				>
 			{/if}
+			<Button
+				size="sm"
+				variant={dashboard.doc.alertMuted ? 'default' : 'outline'}
+				onclick={toggleMute}
+			>
+				{dashboard.doc.alertMuted ? 'Unmute alert' : 'Mute alert'}
+			</Button>
 			<Button size="sm" variant="outline" onclick={() => (noc.paused ? noc.resume() : noc.pause())}>
 				{noc.paused ? 'Resume' : 'Pause'}
 			</Button>
@@ -146,8 +172,25 @@
 		</div>
 	</header>
 
+	{#if noc.criticalAlert}
+		<div
+			class="border-destructive bg-destructive/15 text-destructive shrink-0 border px-4 py-2"
+			role="alert"
+		>
+			<div class="font-semibold" style:font-size="{fit.fitted ? fit.titlePx : 18}px">Critical incident</div>
+			{#each noc.criticalAlert as incident (incident.id)}
+				<p style:font-size="{fit.fitted ? fit.rowPx : 14}px">
+					{incident.client}: {incident.summary}
+				</p>
+			{/each}
+		</div>
+	{/if}
+
 	{#if !kiosk && dashboard.brandingOpen}
 		<BrandingPanel />
+	{/if}
+	{#if !kiosk && dashboard.scheduleOpen}
+		<SchedulePanel />
 	{/if}
 
 	{#if !kiosk && dashboard.pageId === 'classic'}
@@ -197,40 +240,49 @@
 			{/each}
 		</div>
 	{:else if dashboard.pageId === 'wallboard'}
-		<Wallboard
-			tiles={dashboard.visibleTiles}
-			compact={lockViewport}
-			{wall}
-			short={shortWall}
-			tight={tightWall}
-			roomy={roomyWall}
-		/>
+		<Wallboard tiles={dashboard.visibleTiles} {fit} />
 	{:else}
-		<div class={lockViewport ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
+		<div class={fit.fitted ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 			<div
-				class={lockViewport
-					? 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
+				class={fit.fitted
+					? fit.stack
+						? 'grid min-h-0 flex-1 grid-cols-1 grid-rows-4 gap-2'
+						: 'grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2'
 					: 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'}
 			>
 				{#each zoneTiles as tile (tile.id)}
 					{#if tile.zone}
-						<ZoneCard
-							title={tile.title}
-							zone={zoneState(tile.zone)}
-							compact={lockViewport}
-							{wall}
-							short={shortWall}
-							tight={tightWall}
-							roomy={roomyWall}
-						/>
+						<ZoneCard title={tile.title} zone={zoneState(tile.zone)} {fit} />
 					{/if}
 				{/each}
 			</div>
-			{#if !lockViewport}
+			{#if !fit.fitted}
 				{#each mediaTiles as tile (tile.id)}
-					<NowPlaying compact={lockViewport} />
+					<NowPlaying compact={fit.fitted} />
 				{/each}
 			{/if}
 		</div>
 	{/if}
 </div>
+
+<style>
+	.alert-flash {
+		animation: alert-flash 2s ease-out;
+	}
+
+	@keyframes alert-flash {
+		0%,
+		35% {
+			background-color: rgb(127 29 29);
+		}
+		100% {
+			background-color: transparent;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.alert-flash {
+			animation: none;
+		}
+	}
+</style>

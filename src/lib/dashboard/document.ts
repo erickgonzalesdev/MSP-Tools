@@ -1,9 +1,18 @@
 import { defaultPages, migrateWallboardTiles, nowPlayingTile, PAGE_IDS } from './pages';
-import type { Branding, DashboardDocument, DashboardPage, DashboardTile, PageId } from './types';
+import { parsePollSchedule } from './pollSchedule';
+import type {
+	Branding,
+	DashboardDocument,
+	DashboardPage,
+	DashboardTile,
+	LogoPlacement,
+	PageId
+} from './types';
 
 export function defaultBranding(): Branding {
 	return {
 		logoDataUrl: null,
+		logoPlacement: 'start',
 		background: null,
 		card: null,
 		accent: null
@@ -14,7 +23,9 @@ export function defaultDocument(): DashboardDocument {
 	return {
 		version: 1,
 		branding: defaultBranding(),
-		pages: defaultPages()
+		pages: defaultPages(),
+		pollSchedule: null,
+		alertMuted: false
 	};
 }
 
@@ -24,6 +35,8 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 	if (value.version !== 1 || !value.branding || !value.pages) return null;
 	const branding = parseBranding(value.branding);
 	if (!branding) return null;
+	const pollSchedule = parsePollSchedule(value.pollSchedule);
+	const alertMuted = value.alertMuted === true;
 
 	const pages = {} as Record<PageId, DashboardPage>;
 	for (const pageId of PAGE_IDS) {
@@ -32,7 +45,7 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 		pages[pageId] = page;
 	}
 
-	return ensureNowPlaying(migrateWallboard({ version: 1, branding, pages }));
+	return ensureNowPlaying(migrateWallboard({ version: 1, branding, pages, pollSchedule, alertMuted }));
 }
 
 export function migrateWallboard(document: DashboardDocument): DashboardDocument {
@@ -81,10 +94,15 @@ function parseBranding(value: unknown): Branding | null {
 	}
 	return {
 		logoDataUrl: branding.logoDataUrl ?? null,
+		logoPlacement: parsePlacement(branding.logoPlacement),
 		background: branding.background ?? null,
 		card: branding.card ?? null,
 		accent: branding.accent ?? null
 	};
+}
+
+function parsePlacement(value: unknown): LogoPlacement {
+	return value === 'center' ? 'center' : 'start';
 }
 
 function parsePage(value: unknown, pageId: PageId): DashboardPage | null {

@@ -64,6 +64,25 @@
 			<span class="text-muted-foreground">Logo</span>
 			<Input type="file" accept="image/*" onchange={onLogo} />
 		</label>
+		<div class="flex flex-col gap-1 text-sm">
+			<span class="text-muted-foreground">Logo placement</span>
+			<div class="flex flex-wrap gap-2">
+				<Button
+					size="sm"
+					variant={dashboard.doc.branding.logoPlacement === 'start' ? 'default' : 'outline'}
+					onclick={() => dashboard.setBranding({ logoPlacement: 'start' })}
+				>
+					Beside title
+				</Button>
+				<Button
+					size="sm"
+					variant={dashboard.doc.branding.logoPlacement === 'center' ? 'default' : 'outline'}
+					onclick={() => dashboard.setBranding({ logoPlacement: 'center' })}
+				>
+					Middle top
+				</Button>
+			</div>
+		</div>
 	</div>
 
 	{#if dashboard.logoError}
