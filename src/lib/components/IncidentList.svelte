@@ -5,8 +5,18 @@
 	let {
 		incidents,
 		limit = 8,
-		wall = false
-	}: { incidents: SecurityIncident[]; limit?: number; wall?: boolean } = $props();
+		wall = false,
+		fitted = false,
+		rowPx = 14,
+		hideMore = false
+	}: {
+		incidents: SecurityIncident[];
+		limit?: number;
+		wall?: boolean;
+		fitted?: boolean;
+		rowPx?: number;
+		hideMore?: boolean;
+	} = $props();
 
 	const capped = $derived(capList(sortIncidents(incidents), limit));
 
@@ -19,7 +29,11 @@
 </script>
 
 <div class="min-h-0">
-	<div class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {wall ? 'text-sm' : 'text-xs'}">
+	<div
+		class="text-muted-foreground mb-1 font-medium tracking-wide uppercase {wall
+			? 'text-sm'
+			: 'text-xs'}"
+	>
 		Incidents
 	</div>
 	{#if incidents.length === 0}
@@ -27,18 +41,40 @@
 	{:else}
 		<ul class="space-y-1">
 			{#each capped.items as incident (incident.id)}
-				<li class="border px-2 py-1.5 {wall ? 'text-base' : 'text-sm'}">
-					<div class="truncate font-medium">{incident.summary}</div>
-					<div class="text-muted-foreground mt-1 flex justify-between gap-3 {wall ? 'text-sm' : 'text-xs'}">
-						<span class="truncate">{incident.client}</span>
+				<li
+					class="border px-2 {fitted ? 'py-0.5' : 'py-1.5'} {fitted
+						? ''
+						: wall
+							? 'text-base'
+							: 'text-sm'}"
+					style:font-size={fitted ? `${rowPx}px` : undefined}
+				>
+					<div class="flex items-baseline justify-between gap-3">
+						<div class="min-w-0 truncate font-medium">{incident.summary}</div>
 						<span class="shrink-0 uppercase {severityClass(incident.severity)}"
 							>{incident.severity ?? 'unknown'}</span
 						>
 					</div>
+					{#if !fitted}
+						<div
+							class="text-muted-foreground mt-1 flex justify-between gap-3 {wall
+								? 'text-sm'
+								: 'text-xs'}"
+						>
+							<span class="truncate">{incident.client}</span>
+						</div>
+					{:else}
+						<div
+							class="text-muted-foreground truncate"
+							style:font-size="{Math.max(11, rowPx - 2)}px"
+						>
+							{incident.client}
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>
-		{#if capped.remaining > 0}
+		{#if capped.remaining > 0 && !hideMore}
 			<p class="text-muted-foreground mt-1 {wall ? 'text-sm' : 'text-xs'}">
 				{capped.remaining} more matching incident{capped.remaining === 1 ? '' : 's'}
 			</p>
