@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep one main board and drop the separate Classic and Wallboard pages.
+- Show the now-playing widget on the fitted board, including the installed desktop app.
+
 ## 2.2.0 (2026-12-22)
 
 - Fill fitted dashboard zones with more client, ticket, device, tenant, incident, and renewal rows while keeping the board on one screen.

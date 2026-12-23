@@ -1,12 +1,11 @@
-import { defaultPages, migrateWallboardTiles, nowPlayingTile, PAGE_IDS } from './pages';
+import { defaultPage, migrateBoardTiles, nowPlayingTile } from './pages';
 import { parsePollSchedule } from './pollSchedule';
 import type {
 	Branding,
 	DashboardDocument,
 	DashboardPage,
 	DashboardTile,
-	LogoPlacement,
-	PageId
+	LogoPlacement
 } from './types';
 
 export function defaultBranding(): Branding {
@@ -23,7 +22,7 @@ export function defaultDocument(): DashboardDocument {
 	return {
 		version: 1,
 		branding: defaultBranding(),
-		pages: defaultPages(),
+		page: defaultPage(),
 		pollSchedule: null,
 		alertMuted: false
 	};
@@ -31,46 +30,24 @@ export function defaultDocument(): DashboardDocument {
 
 export function parseDocument(raw: unknown): DashboardDocument | null {
 	if (!raw || typeof raw !== 'object') return null;
-	const value = raw as Partial<DashboardDocument>;
-	if (value.version !== 1 || !value.branding || !value.pages) return null;
+	const value = raw as Partial<DashboardDocument> & { pages?: unknown };
+	if (value.version !== 1 || !value.branding) return null;
 	const branding = parseBranding(value.branding);
 	if (!branding) return null;
+	const page = parseBoard(value.page, value.pages);
+	if (!page) return null;
 	const pollSchedule = parsePollSchedule(value.pollSchedule);
 	const alertMuted = value.alertMuted === true;
 
-	const pages = {} as Record<PageId, DashboardPage>;
-	for (const pageId of PAGE_IDS) {
-		const page = parsePage(value.pages[pageId], pageId);
-		if (!page) return null;
-		pages[pageId] = page;
-	}
-
-	return ensureNowPlaying(
-		migrateWallboard({ version: 1, branding, pages, pollSchedule, alertMuted })
-	);
-}
-
-export function migrateWallboard(document: DashboardDocument): DashboardDocument {
-	return {
-		...document,
-		pages: {
-			...document.pages,
-			wallboard: {
-				...document.pages.wallboard,
-				tiles: migrateWallboardTiles(document.pages.wallboard.tiles)
-			}
-		}
-	};
+	return ensureNowPlaying({ version: 1, branding, page, pollSchedule, alertMuted });
 }
 
 export function ensureNowPlaying(document: DashboardDocument): DashboardDocument {
-	const pages = { ...document.pages };
-	for (const pageId of PAGE_IDS) {
-		const page = pages[pageId];
-		if (page.tiles.some((tile) => tile.kind === 'media')) continue;
-		pages[pageId] = { ...page, tiles: [...page.tiles, nowPlayingTile()] };
-	}
-	return { ...document, pages };
+	if (document.page.tiles.some((tile) => tile.kind === 'media')) return document;
+	return {
+		...document,
+		page: { ...document.page, tiles: [...document.page.tiles, nowPlayingTile()] }
+	};
 }
 
 export function moveTile(
@@ -85,6 +62,14 @@ export function moveTile(
 	const [tile] = copy.splice(index, 1);
 	copy.splice(next, 0, tile);
 	return copy;
+}
+
+function parseBoard(page: unknown, pages: unknown): DashboardPage | null {
+	const direct = parsePage(page);
+	if (direct) return direct;
+	if (!pages || typeof pages !== 'object') return null;
+	const legacy = pages as { classic?: unknown; wallboard?: unknown; main?: unknown };
+	return parsePage(legacy.main) ?? parsePage(legacy.classic) ?? parsePage(legacy.wallboard);
 }
 
 function parseBranding(value: unknown): Branding | null {
@@ -107,12 +92,11 @@ function parsePlacement(value: unknown): LogoPlacement {
 	return value === 'center' ? 'center' : 'start';
 }
 
-function parsePage(value: unknown, pageId: PageId): DashboardPage | null {
+function parsePage(value: unknown): DashboardPage | null {
 	if (!value || typeof value !== 'object') return null;
 	const page = value as Partial<DashboardPage>;
-	if (page.id !== pageId || typeof page.title !== 'string' || !Array.isArray(page.tiles)) {
-		return null;
-	}
+	if (typeof page.title !== 'string' || !Array.isArray(page.tiles)) return null;
+	if (page.id !== 'main' && page.id !== 'classic' && page.id !== 'wallboard') return null;
 	const tiles: DashboardTile[] = [];
 	for (const item of page.tiles) {
 		const tile = parseTile(item);
@@ -120,7 +104,7 @@ function parsePage(value: unknown, pageId: PageId): DashboardPage | null {
 		tiles.push(tile);
 	}
 	if (tiles.length === 0) return null;
-	return { id: pageId, title: page.title, tiles };
+	return { id: 'main', title: 'NOC', tiles: migrateBoardTiles(tiles) };
 }
 
 function parseTile(value: unknown): DashboardTile | null {

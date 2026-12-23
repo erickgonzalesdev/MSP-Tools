@@ -1,4 +1,4 @@
-export type PageId = 'classic' | 'wallboard';
+export type PageId = 'main';
 export type ZoneId = 'network' | 'tickets' | 'security' | 'business';
 export type TileKind = 'zone' | 'kpi' | 'media';
 export type LogoPlacement = 'start' | 'center';
@@ -36,7 +36,7 @@ export interface PollSchedule {
 export interface DashboardDocument {
 	version: 1;
 	branding: Branding;
-	pages: Record<PageId, DashboardPage>;
+	page: DashboardPage;
 	pollSchedule: PollSchedule | null;
 	alertMuted: boolean;
 }

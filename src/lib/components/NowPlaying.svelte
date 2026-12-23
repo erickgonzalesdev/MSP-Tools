@@ -51,30 +51,34 @@
 
 <section
 	class={compact
-		? 'bg-card flex shrink-0 flex-wrap items-center justify-between gap-3 border px-3 py-2'
+		? 'bg-card flex h-12 shrink-0 items-center justify-between gap-3 overflow-hidden border px-3'
 		: 'bg-card border p-4'}
 	aria-label="Now playing"
 >
-	<div class={compact ? 'min-w-0' : ''}>
-		<div class="text-muted-foreground text-sm font-medium tracking-wide uppercase">Now playing</div>
+	<div class={compact ? 'flex min-w-0 items-center gap-3' : ''}>
+		<div class="text-muted-foreground shrink-0 text-sm font-medium tracking-wide uppercase">
+			Now playing
+		</div>
 		{#if !desktop}
-			<p class={compact ? 'text-sm' : 'mt-3 text-sm'}>Playback control needs the desktop app.</p>
+			<p class={compact ? 'truncate text-sm' : 'mt-3 text-sm'}>
+				Playback control needs the desktop app.
+			</p>
 		{:else if error}
-			<p class="text-destructive {compact ? 'text-sm' : 'mt-3 text-sm'}">{error}</p>
+			<p class="text-destructive {compact ? 'truncate text-sm' : 'mt-3 text-sm'}">{error}</p>
 		{:else if !hasTrack}
-			<p class={compact ? 'text-sm' : 'mt-3 text-sm'}>Nothing is playing.</p>
+			<p class={compact ? 'truncate text-sm' : 'mt-3 text-sm'}>Nothing is playing.</p>
 		{:else}
 			<p class={compact ? 'truncate text-sm font-semibold' : 'mt-3 text-xl font-semibold'}>
 				{snapshot?.title}
 			</p>
-			<p class="text-muted-foreground text-sm">{snapshot?.artist ?? 'Unknown artist'}</p>
+			<p class="text-muted-foreground truncate text-sm">{snapshot?.artist ?? 'Unknown artist'}</p>
 			{#if !compact}
 				<p class="mt-1 text-sm">{playing ? 'Playing' : 'Paused'}</p>
 			{/if}
 		{/if}
 	</div>
 
-	<div class={compact ? 'flex flex-wrap gap-2' : 'mt-4 flex flex-wrap gap-2'}>
+	<div class={compact ? 'flex shrink-0 gap-2' : 'mt-4 flex flex-wrap gap-2'}>
 		<Button
 			size="sm"
 			variant="outline"
