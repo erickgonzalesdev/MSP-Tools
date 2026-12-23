@@ -156,7 +156,7 @@ describe('boards and feeds', () => {
 						link: 'https://www.reddit.com/r/msp/comments/1/securing_cipp/',
 						pubDate: '2026-12-22 05:55:55',
 						author: '/u/troydotnz',
-						content: '<p>Limit CIPP permissions.</p>',
+						content: '<p>Limit CIPP permissions.</p><p>Ask the team first.</p>',
 						thumbnail: ''
 					}
 				]
@@ -166,7 +166,7 @@ describe('boards and feeds', () => {
 		expect(posts[0]).toMatchObject({
 			title: 'Securing CIPP',
 			source: 'Managed Service Providers',
-			description: 'Limit CIPP permissions.',
+			description: 'Limit CIPP permissions. Ask the team first.',
 			author: '/u/troydotnz'
 		});
 	});

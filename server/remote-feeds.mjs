@@ -243,7 +243,14 @@ function decodeXml(value) {
 
 /** @param {string} value */
 function plainText(value) {
-	return decodeXml(value).replace(/\s+/g, ' ').trim().slice(0, 280);
+	const text = decodeXml(value.replace(/<[^>]+>/g, ' '))
+		.replace(/\s+/g, ' ')
+		.replace(/\s+([.,!?;:])/g, '$1')
+		.trim();
+	if (text.length <= 280) return text;
+	const cut = text.slice(0, 280);
+	const boundary = cut.lastIndexOf(' ');
+	return `${(boundary > 160 ? cut.slice(0, boundary) : cut).trim()}…`;
 }
 
 /** @param {string} value */
