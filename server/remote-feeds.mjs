@@ -87,6 +87,15 @@ export async function fetchPublicText(raw) {
 
 /**
  * @param {string} xml
+ * @param {string} fallback
+ */
+export function feedTitle(xml, fallback) {
+	const head = xml.split(/<(?:item|entry)\b/i)[0] ?? xml;
+	return decodeXml(tagText(head, 'title')) || fallback;
+}
+
+/**
+ * @param {string} xml
  * @param {string} source
  */
 export function parseFeedItems(xml, source) {
@@ -99,13 +108,83 @@ export function parseFeedItems(xml, source) {
 		);
 		const published =
 			tagText(block, 'pubDate') || tagText(block, 'updated') || tagText(block, 'published') || '';
+		const description = plainText(
+			tagText(block, 'description') || tagText(block, 'summary') || tagText(block, 'content')
+		);
+		const thumbnail = httpUrl(
+			tagAttr(block, 'media:thumbnail', 'url') ||
+				tagAttr(block, 'media:content', 'url') ||
+				imageEnclosure(block)
+		);
 		return [
 			{
 				id: `${source}:${link || title}:${index}`,
 				title,
 				link,
 				source,
-				published
+				published,
+				description,
+				thumbnail,
+				author: decodeXml(tagText(block, 'author') || tagText(block, 'dc:creator'))
+			}
+		];
+	});
+}
+
+/**
+ * Reddit shut off public .rss feeds. A subreddit page or the old .rss address
+ * is resolved through rss2json, which still returns current posts.
+ * @param {string} raw
+ * @returns {string | null}
+ */
+export function redditFeedTarget(raw) {
+	let url;
+	try {
+		url = publicHttpUrl(raw);
+	} catch {
+		return null;
+	}
+	const host = url.hostname
+		.replace(/^www\./i, '')
+		.replace(/^old\./i, '')
+		.toLowerCase();
+	if (host !== 'reddit.com') return null;
+	const match = url.pathname.match(
+		/^\/r\/([A-Za-z0-9_]+)(?:\/(hot|new|top|rising|controversial))?(?:\/?\.rss)?\/?$/i
+	);
+	if (!match) return null;
+	const sort = match[2] ? `/${match[2].toLowerCase()}` : '';
+	return `https://www.reddit.com/r/${match[1]}${sort}`;
+}
+
+/**
+ * @param {unknown} payload
+ * @param {string} source
+ */
+export function parseRss2Json(payload, source) {
+	if (!payload || typeof payload !== 'object') return [];
+	const body = /** @type {{ feed?: { title?: unknown }, items?: unknown }} */ (payload);
+	const feedTitleText = typeof body.feed?.title === 'string' ? body.feed.title : source;
+	const rows = Array.isArray(body.items) ? body.items : [];
+	return rows.flatMap((row, index) => {
+		if (!row || typeof row !== 'object') return [];
+		const item = /** @type {Record<string, unknown>} */ (row);
+		const title = typeof item.title === 'string' ? item.title.trim() : '';
+		if (!title) return [];
+		const link = typeof item.link === 'string' ? item.link : '';
+		const content = typeof item.content === 'string' ? item.content : '';
+		const description = typeof item.description === 'string' ? item.description : '';
+		const text = plainText(content || description);
+		return [
+			{
+				id: `${feedTitleText}:${link || title}:${index}`,
+				title,
+				link,
+				source: feedTitleText,
+				published: typeof item.pubDate === 'string' ? item.pubDate : '',
+				description: text === 'Comments' ? '' : text,
+				thumbnail: httpUrl(typeof item.thumbnail === 'string' ? item.thumbnail : ''),
+				author: typeof item.author === 'string' ? item.author : ''
 			}
 		];
 	});
@@ -160,6 +239,38 @@ function decodeXml(value) {
 		.replace(/&amp;/g, '&')
 		.replace(/<[^>]+>/g, '')
 		.trim();
+}
+
+/** @param {string} value */
+function plainText(value) {
+	const text = decodeXml(value.replace(/<[^>]+>/g, ' '))
+		.replace(/\s+/g, ' ')
+		.replace(/\s+([.,!?;:])/g, '$1')
+		.trim();
+	if (text.length <= 280) return text;
+	const cut = text.slice(0, 280);
+	const boundary = cut.lastIndexOf(' ');
+	return `${(boundary > 160 ? cut.slice(0, boundary) : cut).trim()}…`;
+}
+
+/** @param {string} value */
+function httpUrl(value) {
+	try {
+		const url = new URL(value);
+		return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+
+/** @param {string} block */
+function imageEnclosure(block) {
+	const match = block.match(/<enclosure\b[^>]*>/i);
+	if (!match) return '';
+	const tag = match[0];
+	const type = tag.match(/\btype=["']([^"']+)["']/i)?.[1] ?? '';
+	const href = tag.match(/\burl=["']([^"']+)["']/i)?.[1] ?? '';
+	return type.startsWith('image/') ? href : '';
 }
 
 /** @param {string} body @param {string} name */
@@ -377,6 +488,9 @@ export async function loadCalendar(calendarIcs) {
 	}
 }
 
+const feedCache = new Map();
+const FEED_CACHE_MS = 3 * 60_000;
+
 /**
  * @param {string[]} urls
  */
@@ -385,15 +499,107 @@ export async function loadRss(urls) {
 	const errors = [];
 	for (const url of urls) {
 		try {
-			const xml = await fetchPublicText(url);
-			const host = new URL(url).hostname;
-			items.push(...parseFeedItems(xml, host));
+			items.push(...(await loadOneFeed(url)));
 		} catch (error) {
 			errors.push(`${url}: ${error instanceof Error ? error.message : 'Feed failed.'}`);
 		}
 	}
-	items.sort((a, b) => Date.parse(b.published || '') - Date.parse(a.published || '') || 0);
-	return { items: items.slice(0, 40), errors };
+	const seen = new Set();
+	const unique = items.filter((item) => {
+		const key = item.link || `${item.source}:${item.title}`;
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+	unique.sort((a, b) => Date.parse(b.published || '') - Date.parse(a.published || '') || 0);
+	return { items: unique.slice(0, 40), errors };
+}
+
+/** @param {string} url */
+async function loadOneFeed(url) {
+	const cached = feedCache.get(url);
+	if (cached && Date.now() - cached.at < FEED_CACHE_MS) return cached.items;
+	const reddit = redditFeedTarget(url);
+	const items = reddit ? await loadRedditFeed(reddit) : await loadXmlFeed(url);
+	feedCache.set(url, { at: Date.now(), items });
+	return items;
+}
+
+/** @param {string} url */
+async function loadXmlFeed(url) {
+	const xml = await fetchPublicText(url);
+	const host = new URL(url).hostname;
+	return parseFeedItems(xml, feedTitle(xml, host));
+}
+
+/** @param {string} redditUrl */
+async function loadRedditFeed(redditUrl) {
+	const endpoint = new URL('https://api.rss2json.com/v1/api.json');
+	endpoint.searchParams.set('rss_url', redditUrl);
+	endpoint.searchParams.set('count', '25');
+	const payload = JSON.parse(await fetchPublicText(endpoint.href));
+	if (!payload || payload.status !== 'ok') {
+		throw new Error(
+			typeof payload?.message === 'string' ? payload.message : 'Reddit feed reader failed.'
+		);
+	}
+	const items = parseRss2Json(payload, 'r/msp');
+	if (items.length === 0) throw new Error('Reddit feed returned no posts.');
+	return items;
+}
+
+/**
+ * @param {{ lat: number, lon: number }[]} points
+ */
+export async function loadWeather(points) {
+	const unique = [];
+	const seen = new Set();
+	for (const point of points.slice(0, 20)) {
+		if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lon)) continue;
+		const key = `${point.lat.toFixed(3)},${point.lon.toFixed(3)}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		unique.push({ lat: point.lat, lon: point.lon });
+	}
+	if (unique.length === 0) return { weather: [] };
+	try {
+		const url = new URL('https://api.open-meteo.com/v1/forecast');
+		url.searchParams.set('latitude', unique.map((point) => point.lat).join(','));
+		url.searchParams.set('longitude', unique.map((point) => point.lon).join(','));
+		url.searchParams.set('current', 'temperature_2m,weather_code,wind_speed_10m');
+		url.searchParams.set('temperature_unit', 'fahrenheit');
+		url.searchParams.set('wind_speed_unit', 'mph');
+		const payload = JSON.parse(await fetchPublicText(url.href));
+		const rows = Array.isArray(payload) ? payload : [payload];
+		return {
+			weather: unique.map((point, index) => {
+				const current = rows[index]?.current ?? {};
+				const code = typeof current.weather_code === 'number' ? current.weather_code : null;
+				return {
+					lat: point.lat,
+					lon: point.lon,
+					temperature: typeof current.temperature_2m === 'number' ? current.temperature_2m : null,
+					wind: typeof current.wind_speed_10m === 'number' ? current.wind_speed_10m : null,
+					label: weatherLabel(code)
+				};
+			})
+		};
+	} catch {
+		return { weather: [] };
+	}
+}
+
+/** @param {number | null} code */
+function weatherLabel(code) {
+	if (code === null) return '';
+	if (code === 0) return 'Clear';
+	if (code <= 3) return 'Cloudy';
+	if (code <= 48) return 'Fog';
+	if (code <= 67) return 'Rain';
+	if (code <= 77) return 'Snow';
+	if (code <= 82) return 'Showers';
+	if (code <= 86) return 'Snow showers';
+	return 'Storms';
 }
 
 /** @param {unknown} value */

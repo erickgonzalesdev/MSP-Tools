@@ -1,5 +1,5 @@
 import { isTauriRuntime } from './configBackend';
-import type { MapSite } from './area';
+import type { MapSite } from './map';
 
 export interface NewsItem {
 	id: string;
@@ -7,6 +7,17 @@ export interface NewsItem {
 	link: string;
 	source: string;
 	published: string;
+	description: string;
+	thumbnail: string;
+	author: string;
+}
+
+export interface SiteWeather {
+	lat: number;
+	lon: number;
+	temperature: number | null;
+	wind: number | null;
+	label: string;
 }
 
 export interface CalendarEvent {
@@ -48,4 +59,34 @@ export async function loadCalendar(): Promise<{
 	note: string;
 }> {
 	return readJson('/api/calendar');
+}
+
+export async function loadWeather(
+	points: { lat: number; lon: number }[]
+): Promise<{ weather: SiteWeather[] }> {
+	return readJson('/api/weather', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ points })
+	});
+}
+
+export function relativeTime(published: string, now = Date.now()): string {
+	const stamp = Date.parse(published);
+	if (!Number.isFinite(stamp)) return published;
+	const minutes = Math.round((now - stamp) / 60_000);
+	if (minutes < 1) return 'just now';
+	if (minutes < 60) return `${minutes}m`;
+	const hours = Math.round(minutes / 60);
+	if (hours < 48) return `${hours}h`;
+	return `${Math.round(hours / 24)}d`;
+}
+
+export function safeHttpUrl(value: string): string {
+	try {
+		const url = new URL(value);
+		return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+	} catch {
+		return '';
+	}
 }

@@ -190,7 +190,9 @@
 			<Input bind:value={reviews} placeholder="https://reviews.example/reviews" />
 		</label>
 		<label class="flex flex-col gap-1 text-sm">
-			<span class="text-muted-foreground">RSS and news feeds, one URL per line</span>
+			<span class="text-muted-foreground"
+				>Feeds, one URL per line. A subreddit page such as https://www.reddit.com/r/msp works.</span
+			>
 			<textarea
 				class="border-input bg-background min-h-24 w-full border p-2 font-mono text-xs"
 				bind:value={rssText}
