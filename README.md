@@ -19,8 +19,28 @@ This repo uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-drive
 
 ## Dev
 
+On a new Windows PC, run this from the repo. It installs Node.js, the MSVC Rust toolchain, and the Visual C++ build tools when they are missing, puts that compiler ahead of any GNU Rust install, installs npm packages, and starts the desktop app.
+
+```powershell
+npm run dev:windows
+```
+
+If Node.js is not installed yet, run the same script directly:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Dev
+```
+
+Browser-only work does not need the Windows compiler:
+
 ```bash
 npm i
+npm run dev
+```
+
+The desktop window still uses:
+
+```bash
 npm run tauri dev
 ```
 
