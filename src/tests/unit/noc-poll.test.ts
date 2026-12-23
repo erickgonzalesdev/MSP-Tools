@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryConfigBackend } from '$lib/dashboard/configBackend';
+import { prefersReducedMotion } from '$lib/dashboard/criticalAlert';
 import { defaultDocument } from '$lib/dashboard/document';
 import { dashboard } from '$lib/stores/dashboard.svelte';
 import { noc } from '$lib/stores/noc.svelte';
@@ -13,6 +15,7 @@ function jsonResponse(body: unknown) {
 describe('noc polling and alerts', () => {
 	beforeEach(() => {
 		localStorage.clear();
+		dashboard.useBackend(new MemoryConfigBackend());
 		dashboard.doc = defaultDocument();
 		dashboard.scheduleError = null;
 		noc.stop();
@@ -144,6 +147,56 @@ describe('noc polling and alerts', () => {
 		];
 		await noc.pollAll();
 		expect(noc.criticalAlert).toBeNull();
+	});
+
+	it('holds a review celebration until the critical alert banner finishes', async () => {
+		dashboard.doc = {
+			...defaultDocument(),
+			feeds: { closedToday: '', reviews: 'https://reviews.example/reviews' }
+		};
+		let reviews: { id: string; author: string; stars: number; text: string; created: string }[] =
+			[];
+		let incidents: { id: number; severity: string; subject: string; organization_id: number }[] =
+			[];
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url: string) => {
+				if (String(url).includes('reviews.example')) return jsonResponse({ reviews });
+				if (String(url).includes('incident_reports')) {
+					return jsonResponse({ incident_reports: incidents });
+				}
+				return jsonResponse({});
+			})
+		);
+		await noc.pollAll();
+		incidents = [{ id: 4, severity: 'critical', subject: 'Hold review', organization_id: 1 }];
+		reviews = [
+			{
+				id: 'r1',
+				author: 'Jordan',
+				stars: 5,
+				text: 'Great',
+				created: '2026-12-23T17:04:00Z'
+			}
+		];
+		await noc.pollAll();
+		expect(noc.criticalAlert?.[0]?.summary).toBe('Hold review');
+		expect(noc.reviewCelebration).toBeNull();
+		expect(dashboard.screen).toBe('main');
+		await vi.advanceTimersByTimeAsync(8000);
+		expect(noc.criticalAlert).toBeNull();
+		expect(noc.reviewCelebration?.[0]?.id).toBe('r1');
+		expect(dashboard.screen).toBe('main');
+	});
+
+	it('skips review confetti when the display prefers reduced motion', () => {
+		vi.stubGlobal('matchMedia', (query: string) => ({
+			matches: query.includes('prefers-reduced-motion'),
+			media: query,
+			addEventListener() {},
+			removeEventListener() {}
+		}));
+		expect(prefersReducedMotion()).toBe(true);
 	});
 
 	it('still raises the visual alert when sound is muted', async () => {

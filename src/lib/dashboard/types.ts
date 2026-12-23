@@ -1,6 +1,7 @@
-export type PageId = 'main';
+export type PageId = 'main' | 'misc';
+export type ScreenId = PageId;
 export type ZoneId = 'network' | 'tickets' | 'security' | 'business';
-export type TileKind = 'zone' | 'kpi' | 'media';
+export type TileKind = 'zone' | 'kpi' | 'media' | 'recognition' | 'reviews';
 export type LogoPlacement = 'start' | 'center';
 
 export interface DashboardTile {
@@ -20,6 +21,7 @@ export interface DashboardPage {
 
 export interface Branding {
 	logoDataUrl: string | null;
+	logoFile: string | null;
 	logoPlacement: LogoPlacement;
 	background: string | null;
 	card: string | null;
@@ -33,14 +35,34 @@ export interface PollSchedule {
 	timeZone: string;
 }
 
+export interface RotationSettings {
+	enabled: boolean;
+	seconds: number;
+}
+
+export interface FeedSettings {
+	closedToday: string;
+	reviews: string;
+}
+
 export interface DashboardDocument {
 	version: 1;
 	branding: Branding;
-	page: DashboardPage;
+	pages: {
+		main: DashboardPage;
+		misc: DashboardPage;
+	};
 	pollSchedule: PollSchedule | null;
 	alertMuted: boolean;
+	rotation: RotationSettings;
+	feeds: FeedSettings;
 }
 
 export const STORAGE_KEY = 'altec-noc-dashboard';
 export const MAX_LOGO_BYTES = 200_000;
 export const NOW_PLAYING_TILE_ID = 'media-now-playing';
+export const RECOGNITION_TILE_ID = 'misc-recognition';
+export const REVIEWS_TILE_ID = 'misc-reviews';
+export const DEFAULT_ROTATION_SECONDS = 60;
+export const REVIEW_CELEBRATION_MS = 6000;
+export const LOGO_FILE_NAME = 'logo.png';

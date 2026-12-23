@@ -1,34 +1,125 @@
+import {
+	bytesToBase64,
+	createConfigBackend,
+	logoDataUrl,
+	type ConfigBackend
+} from '$lib/dashboard/configBackend';
+import { parseYamlConfig, serializeYamlConfig } from '$lib/dashboard/configYaml';
 import { defaultDocument, moveTile, parseDocument } from '$lib/dashboard/document';
-import { scheduleError } from '$lib/dashboard/pollSchedule';
+import { browserTimeZone, scheduleError } from '$lib/dashboard/pollSchedule';
+import { nextScreen, rotationDelayMs } from '$lib/dashboard/rotation';
 import { applyBranding } from '$lib/dashboard/theme';
 import {
+	LOGO_FILE_NAME,
 	MAX_LOGO_BYTES,
 	STORAGE_KEY,
 	type Branding,
 	type DashboardDocument,
-	type PollSchedule
+	type FeedSettings,
+	type PollSchedule,
+	type RotationSettings,
+	type ScreenId
 } from '$lib/dashboard/types';
 
 class DashboardStore {
 	doc = $state.raw<DashboardDocument>(defaultDocument());
+	screen = $state<ScreenId>('main');
 	editing = $state(false);
-	brandingOpen = $state(false);
-	scheduleOpen = $state(false);
+	settingsOpen = $state(false);
 	logoError = $state<string | null>(null);
-	importError = $state<string | null>(null);
+	configError = $state<string | null>(null);
 	scheduleError = $state<string | null>(null);
+	yamlText = $state('');
+	ready = $state(false);
 
-	page = $derived(this.doc.page);
+	page = $derived(this.doc.pages[this.screen]);
 	visibleTiles = $derived(this.page.tiles.filter((tile) => tile.visible));
+	boardTimeZone = $derived(this.doc.pollSchedule?.timeZone || browserTimeZone());
 
-	load() {
-		const stored = readStoredDocument();
-		if (stored) this.doc = stored;
-		applyBranding(this.doc.branding);
+	private backend: ConfigBackend = createConfigBackend();
+	private revision = '';
+	private watchTimer: ReturnType<typeof setInterval> | null = null;
+	private rotationTimer: ReturnType<typeof setTimeout> | null = null;
+	private writeChain: Promise<void> = Promise.resolve();
+	private applying = false;
+
+	useBackend(backend: ConfigBackend) {
+		this.backend = backend;
+	}
+
+	async load() {
+		this.configError = null;
+		try {
+			const existing = await this.backend.readConfig();
+			if (existing === null) {
+				const migrated = migrateStoredDocument();
+				await this.applyDocument(migrated ?? defaultDocument(), true);
+			} else {
+				const parsed = parseYamlConfig(existing);
+				if (!parsed.document) {
+					this.configError = parsed.error;
+					await this.applyDocument(defaultDocument(), false);
+				} else {
+					await this.applyDocument(parsed.document, false);
+					this.yamlText = existing;
+				}
+			}
+			this.revision = await this.backend.readRevision();
+		} catch (error) {
+			this.configError = error instanceof Error ? error.message : 'Could not load dashboard.yaml';
+			await this.applyDocument(defaultDocument(), false);
+		}
+		this.ready = true;
+		this.restartRotation();
+	}
+
+	startWatch() {
+		if (this.watchTimer) return;
+		this.watchTimer = setInterval(() => {
+			void this.refreshFromDisk();
+		}, 2000);
+	}
+
+	stopWatch() {
+		if (this.watchTimer) clearInterval(this.watchTimer);
+		this.watchTimer = null;
+		this.clearRotation();
+	}
+
+	async refreshFromDisk() {
+		if (this.applying) return;
+		try {
+			const revision = await this.backend.readRevision();
+			if (revision === this.revision) return;
+			const existing = await this.backend.readConfig();
+			if (existing === null) return;
+			const parsed = parseYamlConfig(existing);
+			if (!parsed.document) {
+				this.configError = parsed.error;
+				return;
+			}
+			this.configError = null;
+			await this.applyDocument(parsed.document, false);
+			this.yamlText = existing;
+			this.revision = revision;
+			this.restartRotation();
+		} catch (error) {
+			this.configError = error instanceof Error ? error.message : 'Could not reload dashboard.yaml';
+		}
 	}
 
 	setEditing(editing: boolean) {
 		this.editing = editing;
+	}
+
+	showScreen(screen: ScreenId) {
+		this.screen = screen;
+		this.editing = false;
+		this.restartRotation();
+	}
+
+	toggleScreen() {
+		this.showScreen(nextScreen(this.screen));
 	}
 
 	setTileVisible(tileId: string, visible: boolean) {
@@ -46,27 +137,33 @@ class DashboardStore {
 			...this.doc,
 			branding: { ...this.doc.branding, ...patch }
 		};
-		this.persist();
 		applyBranding(this.doc.branding);
+		void this.persist();
 	}
 
 	async setLogo(file: File | null) {
 		this.logoError = null;
 		if (!file) {
-			this.setBranding({ logoDataUrl: null });
+			await this.backend.writeLogo(null);
+			this.setBranding({ logoDataUrl: null, logoFile: null });
 			return;
 		}
 		if (file.size > MAX_LOGO_BYTES) {
 			this.logoError = 'Logo must be 200 KB or smaller.';
 			return;
 		}
-		const logoDataUrl = await readFileAsDataUrl(file);
-		this.setBranding({ logoDataUrl });
+		const bytes = new Uint8Array(await file.arrayBuffer());
+		const contentType = file.type || 'image/png';
+		await this.backend.writeLogo({ bytesBase64: bytesToBase64(bytes), contentType });
+		this.setBranding({
+			logoFile: LOGO_FILE_NAME,
+			logoDataUrl: logoDataUrl({ bytesBase64: bytesToBase64(bytes), contentType })
+		});
 	}
 
 	setAlertMuted(alertMuted: boolean) {
 		this.doc = { ...this.doc, alertMuted };
-		this.persist();
+		void this.persist();
 	}
 
 	setPollSchedule(schedule: PollSchedule | null): boolean {
@@ -84,46 +181,131 @@ class DashboardStore {
 				? { ...schedule, days: [...new Set(schedule.days)].sort((a, b) => a - b) }
 				: null
 		};
-		this.persist();
+		void this.persist();
 		return true;
 	}
 
-	exportJson(): string {
-		return JSON.stringify(this.doc, null, 2);
-	}
-
-	importJson(text: string): boolean {
-		this.importError = null;
-		try {
-			const parsed = parseDocument(JSON.parse(text) as unknown);
-			if (!parsed) {
-				this.importError = 'That file is not a dashboard export.';
-				return false;
-			}
-			this.doc = parsed;
-			this.persist();
-			applyBranding(this.doc.branding);
-			return true;
-		} catch {
-			this.importError = 'That file is not a dashboard export.';
+	setRotation(rotation: RotationSettings): boolean {
+		this.configError = null;
+		if (!Number.isFinite(rotation.seconds) || rotation.seconds <= 0) {
+			this.configError = 'Rotation interval must be a positive number of seconds.';
 			return false;
 		}
-	}
-
-	private updatePageTiles(tiles: DashboardDocument['page']['tiles']) {
 		this.doc = {
 			...this.doc,
-			page: { ...this.page, tiles }
+			rotation: { enabled: rotation.enabled, seconds: rotation.seconds }
 		};
-		this.persist();
+		void this.persist();
+		this.restartRotation();
+		return true;
 	}
 
-	private persist() {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(this.doc));
+	setFeeds(feeds: FeedSettings): boolean {
+		const parsed = parseDocument({ ...this.doc, feeds });
+		if (!parsed) {
+			this.configError = 'Feed URLs must be empty or http(s) addresses.';
+			return false;
+		}
+		this.configError = null;
+		this.doc = { ...this.doc, feeds: parsed.feeds };
+		void this.persist();
+		return true;
+	}
+
+	async saveYaml(text: string): Promise<boolean> {
+		const parsed = parseYamlConfig(text);
+		if (!parsed.document) {
+			this.configError = parsed.error;
+			return false;
+		}
+		this.configError = null;
+		await this.backend.writeConfig(serializeYamlConfig(parsed.document));
+		await this.applyDocument(parsed.document, false);
+		this.yamlText = serializeYamlConfig(parsed.document);
+		this.revision = await this.backend.readRevision();
+		this.restartRotation();
+		return true;
+	}
+
+	async flushWrites() {
+		await this.writeChain;
+	}
+
+	private updatePageTiles(tiles: DashboardDocument['pages']['main']['tiles']) {
+		this.doc = {
+			...this.doc,
+			pages: {
+				...this.doc.pages,
+				[this.screen]: { ...this.page, tiles }
+			}
+		};
+		void this.persist();
+	}
+
+	private async applyDocument(document: DashboardDocument, persist: boolean) {
+		const logo = document.branding.logoFile ? await this.backend.readLogo() : null;
+		const next = {
+			...document,
+			branding: {
+				...document.branding,
+				logoDataUrl: logo ? logoDataUrl(logo) : document.branding.logoDataUrl
+			}
+		};
+		if (next.branding.logoDataUrl && !next.branding.logoFile) {
+			await this.storeMigratedLogo(next);
+		}
+		this.doc = next;
+		this.yamlText = serializeYamlConfig(next);
+		applyBranding(next.branding);
+		if (persist) await this.persist();
+	}
+
+	private async storeMigratedLogo(document: DashboardDocument) {
+		const dataUrl = document.branding.logoDataUrl;
+		if (!dataUrl?.startsWith('data:')) return;
+		const comma = dataUrl.indexOf(',');
+		if (comma < 0) return;
+		const contentType = dataUrl.slice(5, dataUrl.indexOf(';')) || 'image/png';
+		const bytesBase64 = dataUrl.slice(comma + 1);
+		await this.backend.writeLogo({ bytesBase64, contentType });
+		document.branding.logoFile = LOGO_FILE_NAME;
+	}
+
+	private persist(): Promise<void> {
+		this.writeChain = this.writeChain.then(async () => {
+			this.applying = true;
+			try {
+				const yaml = serializeYamlConfig(this.doc);
+				await this.backend.writeConfig(yaml);
+				this.yamlText = yaml;
+				this.revision = await this.backend.readRevision();
+			} catch (error) {
+				this.configError = error instanceof Error ? error.message : 'Could not save dashboard.yaml';
+			} finally {
+				this.applying = false;
+			}
+		});
+		return this.writeChain;
+	}
+
+	private restartRotation() {
+		this.clearRotation();
+		const delay = rotationDelayMs(this.doc.rotation);
+		if (delay === null) return;
+		this.rotationTimer = setTimeout(() => {
+			this.screen = nextScreen(this.screen);
+			this.restartRotation();
+		}, delay);
+	}
+
+	private clearRotation() {
+		if (this.rotationTimer) clearTimeout(this.rotationTimer);
+		this.rotationTimer = null;
 	}
 }
 
-function readStoredDocument(): DashboardDocument | null {
+function migrateStoredDocument(): DashboardDocument | null {
+	if (typeof localStorage === 'undefined') return null;
 	const raw = localStorage.getItem(STORAGE_KEY);
 	if (!raw) return null;
 	try {
@@ -133,13 +315,8 @@ function readStoredDocument(): DashboardDocument | null {
 	}
 }
 
-function readFileAsDataUrl(file: File): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onload = () => resolve(String(reader.result ?? ''));
-		reader.onerror = () => reject(reader.error ?? new Error('Could not read logo'));
-		reader.readAsDataURL(file);
-	});
-}
-
 export const dashboard = new DashboardStore();
+
+export async function flushDashboardWrites() {
+	await dashboard.flushWrites();
+}

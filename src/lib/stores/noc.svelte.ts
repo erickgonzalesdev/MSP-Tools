@@ -6,7 +6,17 @@ import {
 	playCriticalPing,
 	type AlertIncident
 } from '$lib/dashboard/criticalAlert';
-import { shouldAutoPoll } from '$lib/dashboard/pollSchedule';
+import {
+	boardTimeZone,
+	parseClosedToday,
+	parseReviews,
+	withTimeZone,
+	type ClosedTodayFeed,
+	type GoogleReview
+} from '$lib/dashboard/feeds';
+import { browserTimeZone, shouldAutoPoll } from '$lib/dashboard/pollSchedule';
+import { ReviewAlertTracker } from '$lib/dashboard/reviewAlert';
+import { REVIEW_CELEBRATION_MS } from '$lib/dashboard/types';
 import { ENDPOINTS, POLL_MS } from '$lib/endpoints';
 import { dashboard } from '$lib/stores/dashboard.svelte';
 import {
@@ -44,6 +54,12 @@ class NocStore {
 	scheduleNow = $state(Date.now());
 	criticalAlert = $state.raw<AlertIncident[] | null>(null);
 	alertFlash = $state(false);
+	recognition = $state.raw<ClosedTodayFeed | null>(null);
+	recognitionError = $state<string | null>(null);
+	reviews = $state.raw<GoogleReview[] | null>(null);
+	reviewsError = $state<string | null>(null);
+	reviewCelebration = $state.raw<GoogleReview[] | null>(null);
+	reviewConfetti = $state(false);
 
 	private networkSnap = $state.raw<NetworkSnapshot | null>(null);
 	private ticketSnap = $state.raw<TicketSnapshot | null>(null);
@@ -54,6 +70,9 @@ class NocStore {
 	private alertTimer: ReturnType<typeof setTimeout> | null = null;
 	private flashTimer: ReturnType<typeof setTimeout> | null = null;
 	private alertTracker = new CriticalAlertTracker();
+	private reviewTracker = new ReviewAlertTracker();
+	private celebrationTimer: ReturnType<typeof setTimeout> | null = null;
+	private pendingReviews: GoogleReview[] = [];
 
 	clients = $derived.by(() => {
 		const names: string[] = [];
@@ -108,8 +127,13 @@ class NocStore {
 		this.timer = null;
 		this.clearAlertTimers();
 		this.alertTracker.reset();
+		this.reviewTracker.reset();
 		this.criticalAlert = null;
 		this.alertFlash = false;
+		this.clearCelebration();
+		this.pendingReviews = [];
+		this.reviewCelebration = null;
+		this.reviewConfetti = false;
 	}
 
 	pause() {
@@ -143,10 +167,13 @@ class NocStore {
 			this.pollNetwork(),
 			this.pollTickets(),
 			this.pollSecurity(),
-			this.pollBusiness()
+			this.pollBusiness(),
+			this.pollRecognition(),
+			this.pollReviews()
 		]);
 		this.lastPoll = new Date().toISOString();
 		this.publish();
+		this.holdCelebrationForCriticalAlert();
 	}
 
 	private async fetchJson(url: string): Promise<unknown> {
@@ -250,6 +277,7 @@ class NocStore {
 		}, 2000);
 		this.alertTimer = setTimeout(() => {
 			this.criticalAlert = null;
+			this.flushPendingReviews();
 		}, 8000);
 		if (!dashboard.doc.alertMuted) void playCriticalPing();
 	}
@@ -259,6 +287,83 @@ class NocStore {
 		if (this.flashTimer) clearTimeout(this.flashTimer);
 		this.alertTimer = null;
 		this.flashTimer = null;
+	}
+
+	private async pollRecognition() {
+		const url = dashboard.doc.feeds.closedToday.trim();
+		if (!url) {
+			this.recognition = null;
+			this.recognitionError = null;
+			return;
+		}
+		try {
+			const timeZone = boardTimeZone(dashboard.doc.pollSchedule?.timeZone, browserTimeZone());
+			const parsed = parseClosedToday(await this.fetchJson(withTimeZone(url, timeZone)));
+			if (!parsed) throw new Error('Closed-today feed was not valid');
+			this.recognition = parsed;
+			this.recognitionError = null;
+		} catch (error) {
+			this.recognitionError =
+				error instanceof Error ? error.message : 'Closed-today feed unavailable';
+		}
+	}
+
+	private async pollReviews() {
+		const url = dashboard.doc.feeds.reviews.trim();
+		if (!url) {
+			this.reviews = null;
+			this.reviewsError = null;
+			return;
+		}
+		try {
+			const parsed = parseReviews(await this.fetchJson(url));
+			if (!parsed) throw new Error('Reviews feed was not valid');
+			this.reviews = parsed;
+			this.reviewsError = null;
+			this.queueReviewCelebration(this.reviewTracker.observe(parsed));
+		} catch (error) {
+			this.reviewsError = error instanceof Error ? error.message : 'Reviews feed unavailable';
+		}
+	}
+
+	private holdCelebrationForCriticalAlert() {
+		if (!this.criticalAlert || !this.reviewCelebration) return;
+		this.pendingReviews = [...this.reviewCelebration, ...this.pendingReviews];
+		this.reviewCelebration = null;
+		this.reviewConfetti = false;
+		this.clearCelebration();
+	}
+
+	private queueReviewCelebration(fresh: GoogleReview[]) {
+		if (fresh.length === 0) return;
+		if (this.criticalAlert) {
+			this.pendingReviews = [...this.pendingReviews, ...fresh];
+			return;
+		}
+		this.startReviewCelebration(fresh);
+	}
+
+	private flushPendingReviews() {
+		if (this.criticalAlert || this.pendingReviews.length === 0) return;
+		const pending = this.pendingReviews;
+		this.pendingReviews = [];
+		this.startReviewCelebration(pending);
+	}
+
+	private startReviewCelebration(reviews: GoogleReview[]) {
+		this.reviewCelebration = reviews;
+		this.reviewConfetti = true;
+		if (this.celebrationTimer) clearTimeout(this.celebrationTimer);
+		this.celebrationTimer = setTimeout(() => {
+			this.reviewCelebration = null;
+			this.reviewConfetti = false;
+			this.celebrationTimer = null;
+		}, REVIEW_CELEBRATION_MS);
+	}
+
+	private clearCelebration() {
+		if (this.celebrationTimer) clearTimeout(this.celebrationTimer);
+		this.celebrationTimer = null;
 	}
 
 	private async pollBusiness() {

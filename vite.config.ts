@@ -3,12 +3,28 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type ViteDevServer } from 'vite';
+import { createConfigMiddleware } from './server/config-server.mjs';
 
 const host = process.env.TAURI_DEV_HOST;
+const configDir = path.resolve('./noc-config');
+
+function nocConfigPlugin() {
+	return {
+		name: 'noc-config',
+		configureServer(server: ViteDevServer) {
+			server.middlewares.use(createConfigMiddleware(configDir));
+		}
+	};
+}
 
 export default defineConfig({
-	plugins: [svelte({ compilerOptions: { runes: true } }), tailwindcss(), svelteTesting()],
+	plugins: [
+		nocConfigPlugin(),
+		svelte({ compilerOptions: { runes: true } }),
+		tailwindcss(),
+		svelteTesting()
+	],
 	resolve: {
 		alias: {
 			$lib: path.resolve('./src/lib')

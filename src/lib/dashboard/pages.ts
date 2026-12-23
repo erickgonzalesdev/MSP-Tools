@@ -1,4 +1,10 @@
-import { NOW_PLAYING_TILE_ID, type DashboardPage, type DashboardTile } from './types';
+import {
+	NOW_PLAYING_TILE_ID,
+	RECOGNITION_TILE_ID,
+	REVIEWS_TILE_ID,
+	type DashboardPage,
+	type DashboardTile
+} from './types';
 
 export function defaultPage(): DashboardPage {
 	return {
@@ -10,6 +16,22 @@ export function defaultPage(): DashboardPage {
 			zoneTile('zone-security', 'Security', 'security'),
 			zoneTile('zone-business', 'Business', 'business'),
 			nowPlayingTile()
+		]
+	};
+}
+
+export function defaultMiscPage(): DashboardPage {
+	return {
+		id: 'misc',
+		title: 'Misc',
+		tiles: [
+			{
+				id: RECOGNITION_TILE_ID,
+				title: 'Technician recognition',
+				kind: 'recognition',
+				visible: true
+			},
+			{ id: REVIEWS_TILE_ID, title: 'Google reviews', kind: 'reviews', visible: true }
 		]
 	};
 }

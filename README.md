@@ -11,7 +11,7 @@ Recreate the existing single-file HTML dashboard as a proper Svelte 5 + shadcn a
 
 ## Reference
 
-The original working dashboard is in `reference/altec-noc-original.html`. It polls Cloudflare Workers for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four zones (Network, Tickets & SLA, Security, Business).
+The original working dashboard is in `reference/altec-noc-original.html`. It polls Cloudflare Workers for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four zones (Network, Tickets & SLA, Security, Business). A Misc screen shows technician recognition and Google reviews when those feed URLs are set in Settings or `dashboard.yaml`.
 
 ## OpenSpec
 
@@ -40,7 +40,7 @@ npm run tauri build
 docker compose up -d --build
 ```
 
-Then open `http://localhost:8080`.
+Then open `http://localhost:8080`. Wall settings are saved in `noc-config/dashboard.yaml`, which Docker Compose mounts into the container. The Settings panel and that file stay in sync.
 
 ## Template origin
 

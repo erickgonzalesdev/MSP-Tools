@@ -1,5 +1,8 @@
 mod commands;
 mod media;
+use commands::config::{
+    config_logo_read, config_logo_write, config_read, config_revision, config_write,
+};
 use commands::default::{read, write};
 use media::{media_control, now_playing};
 
@@ -21,7 +24,12 @@ pub fn run() {
             read,
             write,
             now_playing,
-            media_control
+            media_control,
+            config_read,
+            config_write,
+            config_revision,
+            config_logo_read,
+            config_logo_write
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
