@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 
 // ---------------------------------------------------------------------------
 // Mock: @tauri-apps/api/core
@@ -17,3 +17,9 @@ vi.mock('@tauri-apps/api/core', () => ({
 // Usage:  import { mockInvoke } from '../setup';
 //         mockInvoke.mockResolvedValueOnce('hello');
 export { invokeMock as mockInvoke };
+
+beforeEach(async () => {
+	const { MemoryConfigBackend } = await import('$lib/dashboard/configBackend');
+	const { dashboard } = await import('$lib/stores/dashboard.svelte');
+	dashboard.useBackend(new MemoryConfigBackend());
+});

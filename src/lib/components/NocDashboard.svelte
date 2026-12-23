@@ -7,21 +7,25 @@
 	import { dashboard } from '$lib/stores/dashboard.svelte';
 	import { noc } from '$lib/stores/noc.svelte';
 	import type { ZoneId } from '$lib/dashboard/types';
-	import BrandingPanel from './BrandingPanel.svelte';
 	import FilterBar from './FilterBar.svelte';
 	import NowPlaying from './NowPlaying.svelte';
-	import SchedulePanel from './SchedulePanel.svelte';
+	import RecognitionCard from './RecognitionCard.svelte';
+	import ReviewsCard from './ReviewsCard.svelte';
+	import SettingsPanel from './SettingsPanel.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
 	let innerWidth = $state(0);
 	let innerHeight = $state(0);
 
-	const panelOpen = $derived(!kiosk && (dashboard.brandingOpen || dashboard.scheduleOpen));
+	const panelOpen = $derived(!kiosk && dashboard.settingsOpen);
 	const centeredLogo = $derived(
 		Boolean(dashboard.doc.branding.logoDataUrl) && dashboard.doc.branding.logoPlacement === 'center'
 	);
-	const mediaVisible = $derived(dashboard.visibleTiles.some((tile) => tile.kind === 'media'));
+	const onMain = $derived(dashboard.screen === 'main');
+	const mediaVisible = $derived(
+		onMain && dashboard.visibleTiles.some((tile) => tile.kind === 'media')
+	);
 	const chromeHeight = $derived(
 		(centeredLogo ? Math.max(fitLogoGuess(innerHeight), 88) : 84) +
 			(!kiosk ? 52 : 0) +
@@ -45,16 +49,33 @@
 		dashboard.visibleTiles.filter((tile) => tile.kind === 'zone' && tile.zone)
 	);
 	const mediaTiles = $derived(dashboard.visibleTiles.filter((tile) => tile.kind === 'media'));
+	const miscTiles = $derived(
+		dashboard.visibleTiles.filter((tile) => tile.kind === 'recognition' || tile.kind === 'reviews')
+	);
 	const pollLabel = $derived(
 		pollStatusText(noc.paused, dashboard.doc.pollSchedule, new Date(noc.scheduleNow))
 	);
 	const flashScreen = $derived(noc.alertFlash && !prefersReducedMotion());
+	const showConfetti = $derived(noc.reviewConfetti && !prefersReducedMotion());
+	const screenButton = $derived(dashboard.screen === 'main' ? 'Misc' : 'Main');
 
 	onMount(() => {
-		dashboard.load();
-		noc.start();
+		void dashboard.load().then(() => {
+			dashboard.startWatch();
+			noc.start();
+		});
 	});
-	onDestroy(() => noc.stop());
+
+	$effect(() => {
+		if (!dashboard.ready) return;
+		void dashboard.doc.feeds.closedToday;
+		void dashboard.doc.feeds.reviews;
+		void noc.pollAll();
+	});
+	onDestroy(() => {
+		dashboard.stopWatch();
+		noc.stop();
+	});
 
 	function zoneState(zone: ZoneId) {
 		if (zone === 'network') return noc.network;
@@ -67,8 +88,7 @@
 		kiosk = !kiosk;
 		if (kiosk) {
 			dashboard.setEditing(false);
-			dashboard.brandingOpen = false;
-			dashboard.scheduleOpen = false;
+			dashboard.settingsOpen = false;
 			await document.documentElement.requestFullscreen?.().catch(() => undefined);
 		} else if (document.fullscreenElement) {
 			await document.exitFullscreen?.().catch(() => undefined);
@@ -85,12 +105,13 @@
 
 <div
 	class={[
-		'flex flex-col gap-3 p-3',
+		'relative flex flex-col gap-3 p-3',
 		fit.fitted ? 'h-dvh overflow-hidden' : 'min-h-screen',
 		kiosk ? 'bg-background' : '',
 		flashScreen ? 'alert-flash' : ''
 	]}
 	data-screen-fit={fit.fitted ? 'true' : 'false'}
+	data-screen={dashboard.screen}
 >
 	<header
 		class={centeredLogo
@@ -119,6 +140,7 @@
 					{#if noc.lastPoll}
 						· updated {new Date(noc.lastPoll).toLocaleTimeString()}
 					{/if}
+					· {dashboard.screen === 'main' ? 'Main' : 'Misc'}
 				</p>
 			</div>
 		</div>
@@ -132,6 +154,9 @@
 			/>
 		{/if}
 		<div class="flex flex-wrap justify-end gap-2">
+			<Button size="sm" variant="outline" onclick={() => dashboard.toggleScreen()}>
+				{screenButton}
+			</Button>
 			{#if !kiosk}
 				<Button
 					size="sm"
@@ -141,19 +166,8 @@
 				>
 				<Button
 					size="sm"
-					variant={dashboard.brandingOpen ? 'default' : 'outline'}
-					onclick={() => {
-						dashboard.brandingOpen = !dashboard.brandingOpen;
-						if (dashboard.brandingOpen) dashboard.scheduleOpen = false;
-					}}>Branding</Button
-				>
-				<Button
-					size="sm"
-					variant={dashboard.scheduleOpen ? 'default' : 'outline'}
-					onclick={() => {
-						dashboard.scheduleOpen = !dashboard.scheduleOpen;
-						if (dashboard.scheduleOpen) dashboard.brandingOpen = false;
-					}}>Schedule</Button
+					variant={dashboard.settingsOpen ? 'default' : 'outline'}
+					onclick={() => (dashboard.settingsOpen = !dashboard.settingsOpen)}>Settings</Button
 				>
 			{/if}
 			<Button
@@ -189,14 +203,24 @@
 		</div>
 	{/if}
 
-	{#if !kiosk && dashboard.brandingOpen}
-		<BrandingPanel />
-	{/if}
-	{#if !kiosk && dashboard.scheduleOpen}
-		<SchedulePanel />
+	{#if noc.reviewCelebration}
+		<div class="border-primary bg-primary/10 shrink-0 border px-4 py-2" role="status">
+			<div class="font-semibold" style:font-size="{fit.fitted ? fit.titlePx : 18}px">
+				New Google review
+			</div>
+			{#each noc.reviewCelebration as review (review.id)}
+				<p style:font-size="{fit.fitted ? fit.rowPx : 14}px">
+					{review.author} · {review.stars} stars · {review.text}
+				</p>
+			{/each}
+		</div>
 	{/if}
 
-	{#if !kiosk}
+	{#if !kiosk && dashboard.settingsOpen}
+		<SettingsPanel />
+	{/if}
+
+	{#if !kiosk && onMain}
 		<div class="shrink-0">
 			<FilterBar
 				clients={noc.clients}
@@ -242,7 +266,7 @@
 				</div>
 			{/each}
 		</div>
-	{:else}
+	{:else if onMain}
 		<div class={fit.fitted ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex flex-col gap-4'}>
 			<div
 				class={fit.fitted
@@ -259,6 +283,32 @@
 			</div>
 			{#each mediaTiles as tile (tile.id)}
 				<NowPlaying compact={fit.fitted} />
+			{/each}
+		</div>
+	{:else}
+		<div
+			class={fit.fitted
+				? 'grid min-h-0 flex-1 grid-cols-1 gap-2 md:grid-cols-2'
+				: 'grid grid-cols-1 gap-4 lg:grid-cols-2'}
+		>
+			{#each miscTiles as tile (tile.id)}
+				{#if tile.kind === 'recognition'}
+					<RecognitionCard title={tile.title} {fit} />
+				{:else}
+					<ReviewsCard title={tile.title} {fit} />
+				{/if}
+			{/each}
+		</div>
+	{/if}
+
+	{#if showConfetti}
+		<div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+			{#each Array.from({ length: 24 }, (_, index) => index) as piece (piece)}
+				<span
+					class="confetti"
+					style:left="{(piece * 17) % 100}%"
+					style:animation-delay="{piece * 40}ms"
+				></span>
 			{/each}
 		</div>
 	{/if}
@@ -279,8 +329,33 @@
 		}
 	}
 
+	.confetti {
+		position: absolute;
+		top: -12px;
+		width: 8px;
+		height: 14px;
+		background: #fbbf24;
+		animation: confetti-fall 1.6s ease-in forwards;
+	}
+
+	.confetti:nth-child(3n) {
+		background: #34d399;
+	}
+
+	.confetti:nth-child(3n + 1) {
+		background: #60a5fa;
+	}
+
+	@keyframes confetti-fall {
+		to {
+			transform: translateY(110vh) rotate(240deg);
+			opacity: 0;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.alert-flash {
+		.alert-flash,
+		.confetti {
 			animation: none;
 		}
 	}
