@@ -39,7 +39,12 @@ describe('misc feeds and rotation', () => {
 		expect(rotationDelayMs({ enabled: false, seconds: 60 })).toBeNull();
 		expect(rotationDelayMs({ enabled: true, seconds: 60 })).toBe(60_000);
 		expect(rotationDelayMs({ enabled: true, seconds: 120 })).toBe(120_000);
-		expect(nextScreen('main')).toBe('misc');
+		expect(
+			nextScreen('main', [
+				{ id: 'main', title: 'Main', visible: true },
+				{ id: 'misc', title: 'Misc', visible: true }
+			])
+		).toBe('misc');
 	});
 
 	it('celebrates a new review only after the silent baseline', () => {

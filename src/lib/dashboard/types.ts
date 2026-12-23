@@ -1,5 +1,6 @@
 export type PageId = 'main' | 'misc';
-export type ScreenId = PageId;
+export type BoardId = PageId | 'area' | 'watch' | 'calendar';
+export type ScreenId = BoardId;
 export type ZoneId = 'network' | 'tickets' | 'security' | 'business';
 export type TileKind = 'zone' | 'kpi' | 'media' | 'recognition' | 'reviews';
 export type LogoPlacement = 'start' | 'center';
@@ -17,6 +18,12 @@ export interface DashboardPage {
 	id: PageId;
 	title: string;
 	tiles: DashboardTile[];
+}
+
+export interface BoardChoice {
+	id: BoardId;
+	title: string;
+	visible: boolean;
 }
 
 export interface Branding {
@@ -43,11 +50,14 @@ export interface RotationSettings {
 export interface FeedSettings {
 	closedToday: string;
 	reviews: string;
+	rss: string[];
+	calendarIcs: string;
 }
 
 export interface DashboardDocument {
 	version: 1;
 	branding: Branding;
+	boards: BoardChoice[];
 	pages: {
 		main: DashboardPage;
 		misc: DashboardPage;
@@ -66,3 +76,5 @@ export const REVIEWS_TILE_ID = 'misc-reviews';
 export const DEFAULT_ROTATION_SECONDS = 60;
 export const REVIEW_CELEBRATION_MS = 6000;
 export const LOGO_FILE_NAME = 'logo.png';
+export const MSP_SUBREDDIT_FEED = 'https://www.reddit.com/r/msp/.rss';
+export const BOARD_IDS: BoardId[] = ['main', 'misc', 'area', 'watch', 'calendar'];

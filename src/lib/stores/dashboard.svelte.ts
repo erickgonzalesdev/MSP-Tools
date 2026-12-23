@@ -7,6 +7,7 @@ import {
 import { parseYamlConfig, serializeYamlConfig } from '$lib/dashboard/configYaml';
 import { defaultDocument, moveTile, parseDocument } from '$lib/dashboard/document';
 import { browserTimeZone, scheduleError } from '$lib/dashboard/pollSchedule';
+import { isBoardId, visibleBoards } from '$lib/dashboard/boards';
 import { nextScreen, rotationDelayMs } from '$lib/dashboard/rotation';
 import { applyBranding } from '$lib/dashboard/theme';
 import {
@@ -32,8 +33,10 @@ class DashboardStore {
 	yamlText = $state('');
 	ready = $state(false);
 
-	page = $derived(this.doc.pages[this.screen]);
+	page = $derived(this.screen === 'misc' ? this.doc.pages.misc : this.doc.pages.main);
 	visibleTiles = $derived(this.page.tiles.filter((tile) => tile.visible));
+	boardChoices = $derived(visibleBoards(this.doc.boards));
+	boardTitle = $derived(this.doc.boards.find((board) => board.id === this.screen)?.title ?? 'Main');
 	boardTimeZone = $derived(this.doc.pollSchedule?.timeZone || browserTimeZone());
 
 	private backend: ConfigBackend = createConfigBackend();
@@ -113,13 +116,11 @@ class DashboardStore {
 	}
 
 	showScreen(screen: ScreenId) {
-		this.screen = screen;
+		if (!isBoardId(screen)) return;
+		const allowed = this.boardChoices.some((board) => board.id === screen);
+		this.screen = allowed ? screen : (this.boardChoices[0]?.id ?? 'main');
 		this.editing = false;
 		this.restartRotation();
-	}
-
-	toggleScreen() {
-		this.showScreen(nextScreen(this.screen));
 	}
 
 	setTileVisible(tileId: string, visible: boolean) {
@@ -200,9 +201,30 @@ class DashboardStore {
 		return true;
 	}
 
+	setBoards(boards: DashboardDocument['boards']): boolean {
+		const parsed = parseDocument({ ...this.doc, boards });
+		if (!parsed) {
+			this.configError =
+				'Boards must list known board ids, and at least one board must stay visible.';
+			return false;
+		}
+		this.configError = null;
+		this.doc = { ...this.doc, boards: parsed.boards };
+		if (!parsed.boards.some((board) => board.id === this.screen && board.visible)) {
+			this.screen = parsed.boards.find((board) => board.visible)?.id ?? 'main';
+		}
+		void this.persist();
+		this.restartRotation();
+		return true;
+	}
+
 	setFeeds(feeds: FeedSettings): boolean {
 		const parsed = parseDocument({ ...this.doc, feeds });
 		if (!parsed) {
+			this.configError = 'Feed URLs must be empty or http(s) addresses.';
+			return false;
+		}
+		if (feeds.rss.some((url) => url.trim() === '')) {
 			this.configError = 'Feed URLs must be empty or http(s) addresses.';
 			return false;
 		}
@@ -293,7 +315,7 @@ class DashboardStore {
 		const delay = rotationDelayMs(this.doc.rotation);
 		if (delay === null) return;
 		this.rotationTimer = setTimeout(() => {
-			this.screen = nextScreen(this.screen);
+			this.screen = nextScreen(this.screen, this.doc.boards);
 			this.restartRotation();
 		}, delay);
 	}

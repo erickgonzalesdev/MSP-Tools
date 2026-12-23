@@ -1,7 +1,11 @@
-import type { RotationSettings, ScreenId } from './types';
+import { visibleBoards } from './boards';
+import type { BoardChoice, RotationSettings, ScreenId } from './types';
 
-export function nextScreen(screen: ScreenId): ScreenId {
-	return screen === 'main' ? 'misc' : 'main';
+export function nextScreen(screen: ScreenId, boards: BoardChoice[]): ScreenId {
+	const order = visibleBoards(boards).map((board) => board.id);
+	const index = order.indexOf(screen);
+	if (index < 0) return order[0] ?? 'main';
+	return order[(index + 1) % order.length] ?? 'main';
 }
 
 export function rotationDelayMs(rotation: RotationSettings): number | null {

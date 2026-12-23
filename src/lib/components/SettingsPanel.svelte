@@ -6,6 +6,11 @@
 
 	let closedToday = $state(dashboard.doc.feeds.closedToday);
 	let reviews = $state(dashboard.doc.feeds.reviews);
+	let rssText = $state(dashboard.doc.feeds.rss.join('\n'));
+	let calendarIcs = $state(dashboard.doc.feeds.calendarIcs);
+	let boardVisible = $state(
+		Object.fromEntries(dashboard.doc.boards.map((board) => [board.id, board.visible]))
+	);
 	let rotationEnabled = $state(dashboard.doc.rotation.enabled);
 	let rotationSeconds = $state(String(dashboard.doc.rotation.seconds));
 	let yamlDraft = $state(dashboard.yamlText);
@@ -33,7 +38,21 @@
 			enabled: rotationEnabled,
 			seconds: Number(rotationSeconds)
 		});
-		dashboard.setFeeds({ closedToday: closedToday.trim(), reviews: reviews.trim() });
+		dashboard.setBoards(
+			dashboard.doc.boards.map((board) => ({
+				...board,
+				visible: Boolean(boardVisible[board.id])
+			}))
+		);
+		dashboard.setFeeds({
+			closedToday: closedToday.trim(),
+			reviews: reviews.trim(),
+			rss: rssText
+				.split('\n')
+				.map((url) => url.trim())
+				.filter(Boolean),
+			calendarIcs: calendarIcs.trim()
+		});
 		revealError();
 	}
 
@@ -43,6 +62,11 @@
 			yamlDraft = dashboard.yamlText;
 			closedToday = dashboard.doc.feeds.closedToday;
 			reviews = dashboard.doc.feeds.reviews;
+			rssText = dashboard.doc.feeds.rss.join('\n');
+			calendarIcs = dashboard.doc.feeds.calendarIcs;
+			boardVisible = Object.fromEntries(
+				dashboard.doc.boards.map((board) => [board.id, board.visible])
+			);
 			rotationEnabled = dashboard.doc.rotation.enabled;
 			rotationSeconds = String(dashboard.doc.rotation.seconds);
 		}
@@ -133,12 +157,30 @@
 		<h2 class="font-medium">Screens and feeds</h2>
 		<label class="flex items-center gap-2 text-sm">
 			<input type="checkbox" bind:checked={rotationEnabled} />
-			Rotate between Main and Misc
+			Rotate visible boards
 		</label>
 		<label class="flex max-w-xs flex-col gap-1 text-sm">
 			<span class="text-muted-foreground">Rotation seconds</span>
 			<Input type="number" min="1" bind:value={rotationSeconds} />
 		</label>
+		<div class="flex flex-col gap-2">
+			<span class="text-muted-foreground text-sm">Boards in the dropdown</span>
+			{#each dashboard.doc.boards as board (board.id)}
+				<label class="flex items-center gap-2 text-sm">
+					<input
+						type="checkbox"
+						checked={Boolean(boardVisible[board.id])}
+						onchange={(event) => {
+							boardVisible = {
+								...boardVisible,
+								[board.id]: (event.currentTarget as HTMLInputElement).checked
+							};
+						}}
+					/>
+					{board.title}
+				</label>
+			{/each}
+		</div>
 		<label class="flex flex-col gap-1 text-sm">
 			<span class="text-muted-foreground">Closed-today feed URL</span>
 			<Input bind:value={closedToday} placeholder="https://halopsa.example/closed-today" />
@@ -146,6 +188,20 @@
 		<label class="flex flex-col gap-1 text-sm">
 			<span class="text-muted-foreground">Reviews feed URL</span>
 			<Input bind:value={reviews} placeholder="https://reviews.example/reviews" />
+		</label>
+		<label class="flex flex-col gap-1 text-sm">
+			<span class="text-muted-foreground">RSS and news feeds, one URL per line</span>
+			<textarea
+				class="border-input bg-background min-h-24 w-full border p-2 font-mono text-xs"
+				bind:value={rssText}
+			></textarea>
+		</label>
+		<label class="flex flex-col gap-1 text-sm">
+			<span class="text-muted-foreground">Published calendar link</span>
+			<Input
+				bind:value={calendarIcs}
+				placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics"
+			/>
 		</label>
 		<Button size="sm" onclick={saveScreens}>Save screens and feeds</Button>
 	</section>
