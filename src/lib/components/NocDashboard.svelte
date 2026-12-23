@@ -7,14 +7,14 @@
 	import { dashboard } from '$lib/stores/dashboard.svelte';
 	import { noc } from '$lib/stores/noc.svelte';
 	import type { ZoneId } from '$lib/dashboard/types';
-	import AreaBoard from './AreaBoard.svelte';
 	import CalendarBoard from './CalendarBoard.svelte';
+	import FeedsBoard from './FeedsBoard.svelte';
 	import FilterBar from './FilterBar.svelte';
+	import MapBoard from './MapBoard.svelte';
 	import NowPlaying from './NowPlaying.svelte';
 	import RecognitionCard from './RecognitionCard.svelte';
 	import ReviewsCard from './ReviewsCard.svelte';
 	import SettingsPanel from './SettingsPanel.svelte';
-	import WatchBoard from './WatchBoard.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
@@ -315,10 +315,12 @@
 				{/if}
 			{/each}
 		</div>
-	{:else if dashboard.screen === 'area'}
-		<AreaBoard {fit} />
-	{:else if dashboard.screen === 'watch'}
-		<WatchBoard {fit} />
+	{:else if dashboard.screen === 'map'}
+		<MapBoard {fit} />
+	{:else if dashboard.screen === 'feeds'}
+		{#key dashboard.doc.feeds.rss.join('\n')}
+			<FeedsBoard {fit} />
+		{/key}
 	{:else}
 		<CalendarBoard {fit} />
 	{/if}

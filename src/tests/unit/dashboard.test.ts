@@ -136,7 +136,7 @@ pages:
 		expect(parsed.document?.feeds).toEqual({
 			closedToday: '',
 			reviews: '',
-			rss: ['https://www.reddit.com/r/msp/.rss'],
+			rss: ['https://www.reddit.com/r/msp'],
 			calendarIcs: ''
 		});
 		expect(parsed.document?.pages.misc.tiles.map((tile) => tile.kind)).toEqual([

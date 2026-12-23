@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { readConfig, readLogo, readRevision, writeConfig, writeLogo } from './config-store.mjs';
-import { loadCalendar, loadMapSites, loadRss } from './remote-feeds.mjs';
+import { loadCalendar, loadMapSites, loadRss, loadWeather } from './remote-feeds.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const configDir = process.env.CONFIG_DIR || path.join(root, '..', 'noc-config');
@@ -75,6 +75,13 @@ async function handleApi(dir, req, res, pathname) {
 		const urls = Array.isArray(body.urls) ? body.urls.filter((url) => typeof url === 'string') : [];
 		res.setHeader('Content-Type', 'application/json');
 		res.end(JSON.stringify(await loadRss(urls)));
+		return;
+	}
+	if (pathname === '/api/weather' && req.method === 'POST') {
+		const body = JSON.parse((await readBody(req, 20_000)).toString('utf8') || '{}');
+		const points = Array.isArray(body.points) ? body.points : [];
+		res.setHeader('Content-Type', 'application/json');
+		res.end(JSON.stringify(await loadWeather(points)));
 		return;
 	}
 	if (pathname === '/api/map' && req.method === 'GET') {

@@ -3,6 +3,7 @@ import { defaultMiscPage, defaultPage, migrateBoardTiles, nowPlayingTile } from 
 import { parsePollSchedule } from './pollSchedule';
 import {
 	DEFAULT_ROTATION_SECONDS,
+	LEGACY_MSP_SUBREDDIT_FEED,
 	MSP_SUBREDDIT_FEED,
 	type Branding,
 	type DashboardDocument,
@@ -267,7 +268,14 @@ function parseFeeds(value: unknown): FeedSettings | null {
 	) {
 		return null;
 	}
-	return { closedToday, reviews, rss: rss.map((url) => url.trim()), calendarIcs };
+	return {
+		closedToday,
+		reviews,
+		rss: rss.map((url) =>
+			url.trim() === LEGACY_MSP_SUBREDDIT_FEED ? MSP_SUBREDDIT_FEED : url.trim()
+		),
+		calendarIcs
+	};
 }
 
 function isFeedUrl(value: unknown): value is string {
