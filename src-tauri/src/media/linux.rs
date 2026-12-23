@@ -4,7 +4,7 @@ use zbus::blocking::{Connection, Proxy};
 use zbus::zvariant::OwnedValue;
 
 use super::select::{select_spotify_session, SessionCandidate};
-use super::{MediaAction, NowPlaying, PlaybackStatus};
+use super::{volume_to_percent, MediaAction, NowPlaying, PlaybackStatus};
 
 const PLAYER_PATH: &str = "/org/mpris/MediaPlayer2";
 const PLAYER_IFACE: &str = "org.mpris.MediaPlayer2.Player";
@@ -28,6 +28,15 @@ pub fn control(action: MediaAction) -> Result<(), String> {
     };
     proxy
         .call::<_, _, ()>(method, &())
+        .map_err(|error| error.to_string())
+}
+
+pub fn set_volume(percent: u8) -> Result<(), String> {
+    let session = spotify_session()?.ok_or_else(|| "Spotify is not playing".to_string())?;
+    let connection = Connection::session().map_err(|error| error.to_string())?;
+    let proxy = player_proxy(&connection, &session)?;
+    proxy
+        .set_property("Volume", super::percent_to_volume(percent))
         .map_err(|error| error.to_string())
 }
 
@@ -83,11 +92,16 @@ fn read_session(name: &str) -> Result<NowPlaying, String> {
     if title.is_none() && status == PlaybackStatus::Stopped {
         return Ok(NowPlaying::idle());
     }
+    let volume = proxy
+        .get_property::<f64>("Volume")
+        .ok()
+        .map(volume_to_percent);
     Ok(NowPlaying {
         available: true,
         title,
         artist,
         status,
+        volume,
     })
 }
 
