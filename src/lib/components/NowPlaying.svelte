@@ -18,6 +18,7 @@
 	let error = $state<string | null>(null);
 	let volume = $state(0);
 	let adjustingVolume = $state(false);
+	let volumeTask: Promise<void> = Promise.resolve();
 	let timer: ReturnType<typeof setInterval> | undefined;
 
 	const playing = $derived(snapshot?.status === 'playing');
@@ -58,15 +59,19 @@
 		const next = clampVolume(Number((event.currentTarget as HTMLInputElement).value));
 		volume = next;
 		adjustingVolume = true;
-		try {
-			await setMediaVolume(next);
-			error = null;
-		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Could not change the volume.';
-		}
+		volumeTask = setMediaVolume(next).then(
+			() => {
+				error = null;
+			},
+			(cause: unknown) => {
+				error = cause instanceof Error ? cause.message : 'Could not change the volume.';
+			}
+		);
+		await volumeTask;
 	}
 
 	async function finishVolume() {
+		await volumeTask;
 		adjustingVolume = false;
 		await refresh();
 	}
@@ -120,6 +125,8 @@
 				disabled={!volumeReady}
 				value={volume}
 				onpointerdown={() => (adjustingVolume = true)}
+				onpointerup={() => void finishVolume()}
+				onpointercancel={() => void finishVolume()}
 				oninput={(event) => void changeVolume(event)}
 				onchange={() => void finishVolume()}
 			/>
