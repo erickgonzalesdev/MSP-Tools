@@ -7,11 +7,14 @@
 	import { dashboard } from '$lib/stores/dashboard.svelte';
 	import { noc } from '$lib/stores/noc.svelte';
 	import type { ZoneId } from '$lib/dashboard/types';
+	import AreaBoard from './AreaBoard.svelte';
+	import CalendarBoard from './CalendarBoard.svelte';
 	import FilterBar from './FilterBar.svelte';
 	import NowPlaying from './NowPlaying.svelte';
 	import RecognitionCard from './RecognitionCard.svelte';
 	import ReviewsCard from './ReviewsCard.svelte';
 	import SettingsPanel from './SettingsPanel.svelte';
+	import WatchBoard from './WatchBoard.svelte';
 	import ZoneCard from './ZoneCard.svelte';
 
 	let kiosk = $state(false);
@@ -57,7 +60,7 @@
 	);
 	const flashScreen = $derived(noc.alertFlash && !prefersReducedMotion());
 	const showConfetti = $derived(noc.reviewConfetti && !prefersReducedMotion());
-	const screenButton = $derived(dashboard.screen === 'main' ? 'Misc' : 'Main');
+	const tileBoard = $derived(dashboard.screen === 'main' || dashboard.screen === 'misc');
 
 	onMount(() => {
 		void dashboard.load().then(() => {
@@ -140,7 +143,7 @@
 					{#if noc.lastPoll}
 						· updated {new Date(noc.lastPoll).toLocaleTimeString()}
 					{/if}
-					· {dashboard.screen === 'main' ? 'Main' : 'Misc'}
+					· {dashboard.boardTitle}
 				</p>
 			</div>
 		</div>
@@ -154,9 +157,22 @@
 			/>
 		{/if}
 		<div class="flex flex-wrap justify-end gap-2">
-			<Button size="sm" variant="outline" onclick={() => dashboard.toggleScreen()}>
-				{screenButton}
-			</Button>
+			<label class="flex items-center gap-2 text-sm">
+				<span class="sr-only">Board</span>
+				<select
+					class="border-input bg-background h-8 border px-2 text-sm"
+					aria-label="Board"
+					value={dashboard.screen}
+					onchange={(event) =>
+						dashboard.showScreen(
+							(event.currentTarget as HTMLSelectElement).value as typeof dashboard.screen
+						)}
+				>
+					{#each dashboard.boardChoices as board (board.id)}
+						<option value={board.id}>{board.title}</option>
+					{/each}
+				</select>
+			</label>
 			{#if !kiosk}
 				<Button
 					size="sm"
@@ -233,7 +249,7 @@
 		</div>
 	{/if}
 
-	{#if dashboard.editing && !kiosk}
+	{#if dashboard.editing && !kiosk && tileBoard}
 		<div class="flex flex-col gap-2">
 			{#each dashboard.page.tiles as tile, index (tile.id)}
 				<div class="bg-card flex flex-wrap items-center justify-between gap-2 border px-3 py-2">
@@ -285,7 +301,7 @@
 				<NowPlaying compact={fit.fitted} />
 			{/each}
 		</div>
-	{:else}
+	{:else if dashboard.screen === 'misc'}
 		<div
 			class={fit.fitted
 				? 'grid min-h-0 flex-1 grid-cols-1 gap-2 md:grid-cols-2'
@@ -299,6 +315,12 @@
 				{/if}
 			{/each}
 		</div>
+	{:else if dashboard.screen === 'area'}
+		<AreaBoard {fit} />
+	{:else if dashboard.screen === 'watch'}
+		<WatchBoard {fit} />
+	{:else}
+		<CalendarBoard {fit} />
 	{/if}
 
 	{#if showConfetti}

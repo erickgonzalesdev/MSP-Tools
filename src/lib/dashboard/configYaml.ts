@@ -44,6 +44,7 @@ function toYamlDocument(document: DashboardDocument) {
 		alertMuted: document.alertMuted,
 		rotation: document.rotation,
 		feeds: document.feeds,
+		boards: document.boards,
 		pages: {
 			main: {
 				id: 'main',

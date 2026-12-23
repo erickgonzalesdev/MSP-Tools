@@ -3,7 +3,9 @@ import { stat } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 import { readConfig, readLogo, readRevision, writeConfig, writeLogo } from './config-store.mjs';
+import { loadCalendar, loadMapSites, loadRss } from './remote-feeds.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const configDir = process.env.CONFIG_DIR || path.join(root, '..', 'noc-config');
@@ -66,6 +68,26 @@ async function handleApi(dir, req, res, pathname) {
 	if (pathname === '/api/config/revision' && req.method === 'GET') {
 		res.setHeader('Content-Type', 'application/json');
 		res.end(JSON.stringify({ revision: await readRevision(dir) }));
+		return;
+	}
+	if (pathname === '/api/rss' && req.method === 'POST') {
+		const body = JSON.parse((await readBody(req, 20_000)).toString('utf8') || '{}');
+		const urls = Array.isArray(body.urls) ? body.urls.filter((url) => typeof url === 'string') : [];
+		res.setHeader('Content-Type', 'application/json');
+		res.end(JSON.stringify(await loadRss(urls)));
+		return;
+	}
+	if (pathname === '/api/map' && req.method === 'GET') {
+		res.setHeader('Content-Type', 'application/json');
+		res.end(JSON.stringify(await loadMapSites(dir)));
+		return;
+	}
+	if (pathname === '/api/calendar' && req.method === 'GET') {
+		const text = await readConfig(dir);
+		const feeds = text ? parseYaml(text)?.feeds : null;
+		const calendarIcs = typeof feeds?.calendarIcs === 'string' ? feeds.calendarIcs : '';
+		res.setHeader('Content-Type', 'application/json');
+		res.end(JSON.stringify(await loadCalendar(calendarIcs)));
 		return;
 	}
 	if (pathname === '/api/logo' && req.method === 'GET') {

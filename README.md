@@ -62,6 +62,8 @@ docker compose up -d --build
 
 Then open `http://localhost:8080`. Wall settings are saved in `noc-config/dashboard.yaml`, which Docker Compose mounts into the container. The Settings panel and that file stay in sync.
 
+The header board menu comes from the `boards` list in `dashboard.yaml`. Watch reads the RSS URLs in `feeds.rss`, which starts with the MSP subreddit. Area plots Halo sites when the config service has `HALO_BASE_URL`, `HALO_CLIENT_ID`, and `HALO_CLIENT_SECRET`. Calendar uses Halo appointments with those same settings, or the published calendar link in `feeds.calendarIcs`.
+
 ## Template origin
 
 Forked from https://github.com/alysonhower/tauri2-svelte5-shadcn

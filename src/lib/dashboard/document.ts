@@ -1,7 +1,9 @@
+import { defaultBoards, parseBoards } from './boards';
 import { defaultMiscPage, defaultPage, migrateBoardTiles, nowPlayingTile } from './pages';
 import { parsePollSchedule } from './pollSchedule';
 import {
 	DEFAULT_ROTATION_SECONDS,
+	MSP_SUBREDDIT_FEED,
 	type Branding,
 	type DashboardDocument,
 	type DashboardPage,
@@ -28,13 +30,14 @@ export function defaultRotation(): RotationSettings {
 }
 
 export function defaultFeeds(): FeedSettings {
-	return { closedToday: '', reviews: '' };
+	return { closedToday: '', reviews: '', rss: [MSP_SUBREDDIT_FEED], calendarIcs: '' };
 }
 
 export function defaultDocument(): DashboardDocument {
 	return {
 		version: 1,
 		branding: defaultBranding(),
+		boards: defaultBoards(),
 		pages: {
 			main: defaultPage(),
 			misc: defaultMiscPage()
@@ -60,10 +63,13 @@ export function parseDocument(raw: unknown): DashboardDocument | null {
 	if (!rotation) return null;
 	const feeds = parseFeeds(value.feeds);
 	if (!feeds) return null;
+	const boards = parseBoards(value.boards);
+	if (!boards) return null;
 
 	return ensurePages({
 		version: 1,
 		branding,
+		boards,
 		pages,
 		pollSchedule,
 		alertMuted,
@@ -81,6 +87,9 @@ export function documentError(raw: unknown): string | null {
 	}
 	if (value.feeds !== undefined && !parseFeeds(value.feeds)) {
 		return 'Feed URLs must be empty or http(s) addresses.';
+	}
+	if (value.boards !== undefined && !parseBoards(value.boards)) {
+		return 'Boards must list known board ids, and at least one board must stay visible.';
 	}
 	return parseDocument(raw) ? null : 'The configuration is not a valid dashboard document.';
 }
@@ -249,8 +258,16 @@ function parseFeeds(value: unknown): FeedSettings | null {
 	const feeds = value as Partial<FeedSettings>;
 	const closedToday = feeds.closedToday ?? '';
 	const reviews = feeds.reviews ?? '';
-	if (!isFeedUrl(closedToday) || !isFeedUrl(reviews)) return null;
-	return { closedToday, reviews };
+	const calendarIcs = feeds.calendarIcs ?? '';
+	const rss = feeds.rss === undefined ? [MSP_SUBREDDIT_FEED] : feeds.rss;
+	if (!isFeedUrl(closedToday) || !isFeedUrl(reviews) || !isFeedUrl(calendarIcs)) return null;
+	if (
+		!Array.isArray(rss) ||
+		rss.some((url) => typeof url !== 'string' || !isFeedUrl(url) || url.trim() === '')
+	) {
+		return null;
+	}
+	return { closedToday, reviews, rss: rss.map((url) => url.trim()), calendarIcs };
 }
 
 function isFeedUrl(value: unknown): value is string {

@@ -152,7 +152,10 @@ describe('noc polling and alerts', () => {
 	it('holds a review celebration until the critical alert banner finishes', async () => {
 		dashboard.doc = {
 			...defaultDocument(),
-			feeds: { closedToday: '', reviews: 'https://reviews.example/reviews' }
+			feeds: {
+				...defaultDocument().feeds,
+				reviews: 'https://reviews.example/reviews'
+			}
 		};
 		let reviews: { id: string; author: string; stars: number; text: string; created: string }[] =
 			[];

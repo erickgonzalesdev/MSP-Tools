@@ -36,10 +36,18 @@ export function validateConfigYaml(text) {
 	}
 	const feeds = asRecord(raw.feeds);
 	if (raw.feeds !== undefined && raw.feeds !== null) {
-		for (const key of ['closedToday', 'reviews']) {
+		for (const key of ['closedToday', 'reviews', 'calendarIcs']) {
 			const value = feeds?.[key];
 			if (value === undefined || value === '') continue;
 			if (typeof value !== 'string' || !isHttpUrl(value)) {
+				return 'Feed URLs must be empty or http(s) addresses.';
+			}
+		}
+		if (feeds?.rss !== undefined) {
+			if (
+				!Array.isArray(feeds.rss) ||
+				feeds.rss.some((url) => typeof url !== 'string' || !isHttpUrl(url))
+			) {
 				return 'Feed URLs must be empty or http(s) addresses.';
 			}
 		}

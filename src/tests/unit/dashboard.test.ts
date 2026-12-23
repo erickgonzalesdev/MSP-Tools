@@ -133,7 +133,12 @@ pages:
         visible: true
 `);
 		expect(parsed.document?.rotation).toEqual({ enabled: false, seconds: 60 });
-		expect(parsed.document?.feeds).toEqual({ closedToday: '', reviews: '' });
+		expect(parsed.document?.feeds).toEqual({
+			closedToday: '',
+			reviews: '',
+			rss: ['https://www.reddit.com/r/msp/.rss'],
+			calendarIcs: ''
+		});
 		expect(parsed.document?.pages.misc.tiles.map((tile) => tile.kind)).toEqual([
 			'recognition',
 			'reviews'
