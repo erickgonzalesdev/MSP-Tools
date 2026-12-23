@@ -4,7 +4,7 @@ use commands::config::{
     config_logo_read, config_logo_write, config_read, config_revision, config_write,
 };
 use commands::default::{read, write};
-use media::{media_control, now_playing};
+use media::{media_control, media_volume, now_playing};
 
 #[allow(clippy::missing_panics_doc)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -25,6 +25,7 @@ pub fn run() {
             write,
             now_playing,
             media_control,
+            media_volume,
             config_read,
             config_write,
             config_revision,

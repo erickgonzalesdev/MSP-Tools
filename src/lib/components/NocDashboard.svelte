@@ -29,7 +29,7 @@
 	const chromeHeight = $derived(
 		(centeredLogo ? Math.max(fitLogoGuess(innerHeight), 88) : 84) +
 			(!kiosk ? 52 : 0) +
-			(mediaVisible ? 56 : 0) +
+			(mediaVisible ? 48 : 0) +
 			28
 	);
 	const fit = $derived(

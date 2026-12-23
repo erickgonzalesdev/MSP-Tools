@@ -2,9 +2,11 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
+		clampVolume,
 		desktopMediaAvailable,
 		readNowPlaying,
 		sendMediaAction,
+		setMediaVolume,
 		type MediaAction,
 		type NowPlaying
 	} from '$lib/media/playback';
@@ -14,10 +16,13 @@
 	const desktop = desktopMediaAvailable();
 	let snapshot = $state<NowPlaying | null>(null);
 	let error = $state<string | null>(null);
+	let volume = $state(0);
+	let adjustingVolume = $state(false);
 	let timer: ReturnType<typeof setInterval> | undefined;
 
 	const playing = $derived(snapshot?.status === 'playing');
 	const hasTrack = $derived(Boolean(snapshot?.title));
+	const volumeReady = $derived(desktop && snapshot?.volume != null);
 
 	onMount(() => {
 		if (!desktop) return;
@@ -32,6 +37,7 @@
 	async function refresh() {
 		try {
 			snapshot = await readNowPlaying();
+			if (!adjustingVolume && snapshot.volume != null) volume = snapshot.volume;
 			error = null;
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Could not read Spotify playback.';
@@ -47,16 +53,37 @@
 			error = cause instanceof Error ? cause.message : 'Could not control Spotify.';
 		}
 	}
+
+	async function changeVolume(event: Event) {
+		const next = clampVolume(Number((event.currentTarget as HTMLInputElement).value));
+		volume = next;
+		adjustingVolume = true;
+		try {
+			await setMediaVolume(next);
+			error = null;
+		} catch (cause) {
+			error = cause instanceof Error ? cause.message : 'Could not change the volume.';
+		}
+	}
+
+	async function finishVolume() {
+		adjustingVolume = false;
+		await refresh();
+	}
 </script>
 
 <section
 	class={compact
-		? 'bg-card flex h-12 shrink-0 items-center justify-between gap-3 overflow-hidden border px-3'
+		? 'bg-card flex h-10 shrink-0 items-center justify-between gap-3 overflow-hidden border px-3'
 		: 'bg-card border p-4'}
 	aria-label="Now playing"
 >
 	<div class={compact ? 'flex min-w-0 items-center gap-3' : ''}>
-		<div class="text-muted-foreground shrink-0 text-sm font-medium tracking-wide uppercase">
+		<div
+			class="text-muted-foreground shrink-0 font-medium tracking-wide uppercase {compact
+				? 'text-xs'
+				: 'text-sm'}"
+		>
 			Now playing
 		</div>
 		{#if !desktop}
@@ -78,7 +105,26 @@
 		{/if}
 	</div>
 
-	<div class={compact ? 'flex shrink-0 gap-2' : 'mt-4 flex flex-wrap gap-2'}>
+	<div
+		class={compact ? 'flex shrink-0 items-center gap-2' : 'mt-4 flex flex-wrap items-center gap-2'}
+	>
+		<label class="flex items-center gap-2 text-xs">
+			<span class="text-muted-foreground">Volume</span>
+			<input
+				class="accent-primary h-1.5 w-24"
+				type="range"
+				min="0"
+				max="100"
+				step="1"
+				aria-label="Volume"
+				disabled={!volumeReady}
+				value={volume}
+				onpointerdown={() => (adjustingVolume = true)}
+				oninput={(event) => void changeVolume(event)}
+				onchange={() => void finishVolume()}
+			/>
+			<span class="text-muted-foreground w-8 tabular-nums">{volumeReady ? volume : '—'}</span>
+		</label>
 		<Button
 			size="sm"
 			variant="outline"
