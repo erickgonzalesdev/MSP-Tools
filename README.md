@@ -1,52 +1,44 @@
 # Altec Network Operations Center
 
-Custom MSP NOC dashboard built on the [tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) template.
+Custom MSP NOC dashboard built on the [tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) template. It recreates the single-file dashboard in `reference/altec-noc-original.html` as a Svelte 5 + shadcn application with two deployment targets: a Tauri 2 desktop app (Windows installable primary target, with window title **Altec Network Operations Center**) and a Svelte web app served by the Node config service in `server/` for Docker/Portainer.
 
-## Goal
+The dashboard polls Cloudflare Worker endpoints for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four NOC zones — Network, Tickets & SLA, Security, and Business — plus the Misc screen.
 
-Recreate the existing single-file HTML dashboard as a proper Svelte 5 + shadcn application that can run:
+## Main parts
 
-- As a **Windows desktop installable** (via Tauri)
-- As a **web app** served from Portainer (static Svelte build)
+- **Frontend (`src/`):** Svelte 5 rune stores and a fitted kiosk UI. Boards are `main`, `misc`, `area`, `watch`, and `calendar`, configured by `boards` in `noc-config/dashboard.yaml`. `main` renders the four zones plus now-playing media in the desktop shell. `misc` shows technician recognition and Google reviews. Feed settings are `feeds.closedToday`, `feeds.reviews`, `feeds.rss`, and `feeds.calendarIcs`. The Settings panel and `dashboard.yaml` stay in sync.
+- **Config service (`server/`):** Node HTTP service that serves the built Svelte frontend and `/api/config`, `/api/config/revision`, `/api/logo`, `/api/rss`, `/api/map`, and `/api/calendar`. Vite development mounts the same `/api/*` middleware. The service persists `dashboard.yaml` and `logo.png` in the configured directory and handles remote feeds.
+- **Desktop shell (`src-tauri/`):** Tauri 2 Rust shell registering desktop configuration, file, and media-control commands. The desktop app stores configuration in the OS app-config directory rather than the web service's `noc-config` directory.
+- **OpenSpec (`openspec/`):** Spec-driven development configuration, living specifications, and change proposals.
 
-## Reference
+## Quick start
 
-The original working dashboard is in `reference/altec-noc-original.html`. It polls Cloudflare Workers for NinjaRMM, HaloPSA, Meraki, Peplink, UniFi, CIPP, Huntress, and Pax8 and renders four zones (Network, Tickets & SLA, Security, Business). A Misc screen shows technician recognition and Google reviews when those feed URLs are set in Settings or `dashboard.yaml`.
+Prerequisites: Node.js and npm for web work. Tauri desktop work needs Rust stable (Cargo `rust-version` 1.77.2), platform Tauri prerequisites, and on Windows the MSVC Rust toolchain and Visual C++ build tools installed by `scripts/setup-windows.ps1`. Build, test, and release CI workflows use Node 24; the Docker image uses Node 22.
 
-## OpenSpec
-
-This repo uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development. See `openspec/` for the config, living specs, and change proposals. Run `openspec init` once in the repo to wire up your AI coding assistant.
-
-## Dev
-
-On a new Windows PC, run this from the repo. It installs Node.js, the MSVC Rust toolchain, and the Visual C++ build tools when they are missing, puts that compiler ahead of any GNU Rust install, installs npm packages, and starts the desktop app.
-
-```powershell
-npm run dev:windows
-```
-
-If Node.js is not installed yet, run the same script directly:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Dev
-```
-
-Browser-only work does not need the Windows compiler:
+Web development without the Windows compiler:
 
 ```bash
-npm i
-npm run dev
+npm install   # or npm ci
+npm run dev   # Vite on port 1420
 ```
 
-The desktop window still uses:
+Desktop development:
 
 ```bash
 npm run tauri dev
 ```
 
-## Windows installable
+On a new Windows PC:
 
-The desktop window title is Altec Network Operations Center. A `v*.*.*` tag runs `.github/workflows/release.yml`, which builds the Windows NSIS setup executable and MSI and publishes them on the GitHub release with the other platform installers.
+```powershell
+npm run dev:windows
+```
+
+If Node.js is not installed yet, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Dev
+```
 
 Local Windows build:
 
@@ -54,15 +46,23 @@ Local Windows build:
 npm run tauri build
 ```
 
-## Portainer (web)
+Verification commands include `npm run check`, `npm run lint`, `npm run test:unit`, `npm run test:rust`, or `npm test`.
+
+## Docker / Portainer
 
 ```bash
 docker compose up -d --build
 ```
 
-Then open `http://localhost:8080`. Wall settings are saved in `noc-config/dashboard.yaml`, which Docker Compose mounts into the container. The Settings panel and that file stay in sync.
+Open `http://localhost:8080`. Docker Compose maps host port `8080` to container port `80` and mounts `./noc-config` to `/config`. The Node 22 container runs the config service with `CONFIG_DIR=/config`, `STATIC_DIR=/app/dist`, and `PORT=80`, serving the built frontend and API. `dashboard.yaml` and `logo.png` persist in `noc-config/`.
 
-The header board menu comes from the `boards` list in `dashboard.yaml`. Watch reads the RSS URLs in `feeds.rss`, which starts with the MSP subreddit. Area plots Halo sites when the config service has `HALO_BASE_URL`, `HALO_CLIENT_ID`, and `HALO_CLIENT_SECRET`. Calendar uses Halo appointments with those same settings, or the published calendar link in `feeds.calendarIcs`.
+## Integrations
+
+`area` plots Halo sites when the config service has `HALO_BASE_URL`, `HALO_CLIENT_ID`, and `HALO_CLIENT_SECRET` configured; optional `HALO_TENANT` is also supported. `calendar` uses Halo appointments with those settings, falling back to `feeds.calendarIcs`. `watch` reads the RSS URLs in `feeds.rss`. `misc` uses `feeds.closedToday` and `feeds.reviews`. Halo credentials remain server-side.
+
+## Release
+
+Pushing a `vMAJOR.MINOR.PATCH` tag runs `.github/workflows/release.yml`, which validates version metadata across the repository, builds macOS, Ubuntu, and Windows assets, and publishes the draft release with the Windows NSIS setup executable and MSI installer.
 
 ## Documentation
 
@@ -76,8 +76,10 @@ The header board menu comes from the `boards` list in `dashboard.yaml`. Watch re
 - [Test guide](src/tests/README.md)
 - [OpenSpec](openspec/README.md)
 
-OpenWiki and README updates run automatically via `.github/workflows/openwiki-update.yml` on pushes to `main` that change non-documentation paths, the daily schedule (`0 8 * * *`), and manual dispatch. The workflow uses OpenCode Go with the `OPENCODE_API_KEY` repository secret and opens or updates a pull request on `openwiki/update` rather than auto-merging.
+OpenWiki and README updates run automatically via `.github/workflows/openwiki-update.yml` on pushes to `main` outside generated-documentation paths, a daily schedule at 08:00 UTC, and manual dispatch. The workflow opens or updates a pull request on branch `openwiki/update` and does not auto-merge. It uses the OpenCode Go proxy with the `OPENCODE_API_KEY` repository secret and preserves partial documentation progress before failing the job if the documentation step failed.
+
+OpenWiki pages are generated from repository evidence; `AGENTS.md` contains just-in-time wiki guidance; `README.md` is synchronized by `.github/scripts/update-readme.mjs`. Treat `openwiki/` as generated documentation rather than hand-edited source.
 
 ## Template origin
 
-Forked from https://github.com/alysonhower/tauri2-svelte5-shadcn
+Forked from [https://github.com/alysonhower/tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) and licensed under the MIT license.
