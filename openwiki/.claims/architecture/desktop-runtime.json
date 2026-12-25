@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0c70f120c5d21073afdf37b46ac17c28f252979a18c75b5a112840901dd222cc",
+  "claims": [
+    {
+      "id": "claim_9fe8692325bc4f24bab1eed28c922528",
+      "statement": "The Tauri window config uses product name Altec NOC, version 2.2.0, identifier com.tauri2-svelte5-shadcn.dev, a 1400x900 resizable window, devUrl http://localhost:1420, frontendDist ../dist, and bundle targets all with csp null.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/tauri.conf.json#L1-L37",
+          "version": "repo-lines-v1:sha256:e1d7dcfafb68767e39b5b889719f7dd90e6912c4ba75337c07a5bbd845feee6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e698cc9ec62435489bbde2a8be2808e",
+      "statement": "The Tauri app registers read, write, now_playing, media_control, media_volume, config_read, config_write, config_revision, config_logo_read, and config_logo_write in its invoke handler, and only enables core:default permissions for the main window.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/capabilities/default.json#L1-L7",
+          "version": "repo-lines-v1:sha256:d541a964256ff88168a2d123a52b53cc9f760a5ef743beb30aaadace4d21acd7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src-tauri/src/lib.rs#L23-L34",
+          "version": "repo-lines-v1:sha256:fc104f43574271ab05e9502a8db38c24ff33fa8bfc04271df06a5036a8a71f44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhM2I5NWFlMzgyMWJjZmZjNDQzYjQzOWUxZjY5Nzc1MmUxNjA1ZDdkNTVmZjA2OGY4ZDk4NzE2MzFhMjRkZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNzZjMWQxZjk3ODVlNTU2MGQwYmI1Zjc5YzJlOTc5OTk3YjcwY2RlZDFmM2I2OGVlYjBjZDE5MTBhZTIyN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMDE2ZjE2M2NhYWFjM2YxMGVjNjg4ZjE4YTFjMjcyOTUyOTg1MDY3OGRhZmM0YjAwNzg4MWIyNjE2NjdlNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxOTAyOThmNjgzOWQyY2FkNzgyYjAzY2M0ZGIwZGQ5NTBkOTg3NTkxYzYzYTQ3YTM4ZDczYTZiMmM1NGQyNTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d30bfafbab954c2fb589f2abb8de3bda",
+      "statement": "Desktop config commands store dashboard.yaml and logo.png in the app config directory, return optional YAML text, compute a revision combining mtime-millis and size stamps for both files, and delete or write a base64 logo capped at 200,000 bytes.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/commands/config.rs#L19-L74",
+          "version": "repo-lines-v1:sha256:dc43a161a433f7acebd150b26b6954b973c8ae31b97fc11e048fc24cf1a9be87:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMWVlMzNlZTk1ZmFlZTFjMTBlOWViZjNkM2RlNDFiYjE5MjUxNWNhZDc3Y2RhMjA1ZTU0NmRhMTcwMDFhNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNTk2NDEwMmM2OGU2NDNhM2M4MTc5MDgzZWFiMDI0ZjQxZjg4ZTRlOWEwMTBjZjA1YTkwYjE4YzFjNWI3MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMjM2NzIwZTdiZDM3MGNlYmMyMmY3NjJjMzYwMDI4YzI4ZDRkMTM5N2UzYjkwMTc5MzVmMDY5OGY3YWY1Y2IifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/commands/config.rs#L76-L118",
+          "version": "repo-lines-v1:sha256:20808c0cd4c8a63bdc746a932a68c92fc8e427c320ae570a46bd3b78b0b69050:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYjU2NjQ2ZTRlNDM3NjIxMWExOGQxZmFjNjQ4OTA5YzdhOTVjZjZmZGFmNzAzMmU2NTYxOWJkMmUyYmZjYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MjliNDNiNzNlNTFkMDA5MTM1ZTQ1NTA2OWNhNzlhZDFkNzdlZWE2MGJhYzc0ZjkyYTA1MjQ5MTAwNGM2YzcifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/commands/config.rs#L8-L10",
+          "version": "repo-lines-v1:sha256:905f87fde376c92bb616aad1f1b0479a9d949c9728b2824077ec8177ece0931d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIyOThjYmE1ZjA3NDQyNTMyOTk0N2FiYTk1YTFiZjE4M2Q4OGJhODMyODVkNmYwZmEwMTVhYWFiY2YwOTJhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYyNmQ4OTI4NTI3ZWY4MGExZWY5MDBjNmJkYzBmNzdkZGY0NTViOGJmZTIyZjRmZDMzYTBhZTJhMzE1ZTBjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM1MWY1OWYyYjAzN2U4NzUyZWIyYWFkZTkwZjcxODM4ZTU2YjRiNTljYzA2YjU0OTFiNzY2YzUxNTY0ZDc2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhhY2Y3ZmNiMzhmZWIzMDUyYzRjODU5Y2UyMWVmYWRkMDJjMWI1MGM4Njc0ZjhhMzExOTRjNDkwM2I1MGVmYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2b5f29cf65842108d183a12a8f2341b",
+      "statement": "The generic read and write commands read a path as UTF-8 and write contents to a path, with tests covering roundtrip, overwrite, empty, Unicode, missing-file, and invalid-UTF-8 behavior.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/commands/default.rs#L4-L60",
+          "version": "repo-lines-v1:sha256:50434d3c25389932e451621f8ffae08d654685b5c25dc3815317840a05fa7e53:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMWVlMzNlZTk1ZmFlZTFjMTBlOWViZjNkM2RlNDFiYjE5MjUxNWNhZDc3Y2RhMjA1ZTU0NmRhMTcwMDFhNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZWI2MGFhYjM1NDU2ZjliMTE0OGFhODEzOTZiOTM1YTJjNzgzY2YyNTY4NzE3ZTJjOWZiNzJiNzYxYTliYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2YzZjN2JiNzdhM2E0YzFjYjVmNjE3YWRkMjNjMjJkM2JkZmNkY2JiOTA5NzdmMjM0MTJmNTYxZGRlYjg1ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWE1MWRhMzIyMjhjMTM1NzZkZDIyYzZlOGE3YWQ1NWZjMWQ3MWRiZjAyMjg5YTgxMjA5OGFkYzdmYzAyNTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0a893351a90433ab67ab3e641b07a0b",
+      "statement": "Command errors serialize as {name, message} with names io and fromUtf8Error, and tests verify the serialized shape.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/commands/errors.rs#L1-L67",
+          "version": "repo-lines-v1:sha256:2607f900870a2a7419150c3cc2d34096df84cde1d82e892a2355a14b0b88dcb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1Nzg4ODZlOTFiMmI5NGNmZDhlOGU5YzVmYTQxMzUzNDcyMTRlNWM0ZWRmZDRmMjM1ZWMyMzc3NzJjNGM0MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7935e5b79cb24d9db9435734464bd77c",
+      "statement": "The media module exposes a camelCase NowPlaying payload with available, title, artist, status, and volume fields and statuses playing/paused/stopped/idle; volume conversion clamps fractions to 0..100 and percentages to 0..1.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/media/mod.rs#L12-L80",
+          "version": "repo-lines-v1:sha256:4bc71ebfbb6b613c5496fd6dd1f35526233b28cbd53cca5ed9f0d1f988d54462:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZDEwMzhmZDc2MTZlY2MyMjU4YThiMTViOTMzMmVmMjQ3MDk0MmQwMGY5N2Y2NzEyYWJjMzJlODExZmExM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMzA5MWQzMzA0ZDQzOGQ0NzdmZTdhMDI4N2ZlODM2NzIxOWRhMTc5YjkyMDc1YTgzZGQzYzAzMzdiNTUzZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYjc1Mjk3Mjk4YTE5ZWM4Mzk0YjhiODMyYjg1NTg4MTA2MjQ5Mjg2YTIwZjhmMTMxZjM1ZGM2ZTNhMWFkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZmRiYjdlOWM4MGE4NTNlMmUxODA5YTk2M2Q2NjhhMWM4Yjg2YmFjNzFjMmU2NzZlNzhmZWZmMmRkNTY5YmUifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/media/mod.rs#L128-L155",
+          "version": "repo-lines-v1:sha256:264f852382aaf71fb7a6c06abd193045f0b43355458a939c2f0ea151345d62b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMWVlMzNlZTk1ZmFlZTFjMTBlOWViZjNkM2RlNDFiYjE5MjUxNWNhZDc3Y2RhMjA1ZTU0NmRhMTcwMDFhNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzYWZiNWI5ZTVlOTkwMTBiOGI4MjYyMmQ0NmEzMjA0NWUyOTMwOGRiMDU3NDkzOTQzZGZjOGQ2OTk1MmUxOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d87c035bf0d9444898011ab71e25714b",
+      "statement": "Spotify session selection matches IDs containing spotify case-insensitively and prefers a playing session over an inactive one.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/media/select.rs#L29-L77",
+          "version": "repo-lines-v1:sha256:5b3c377bf76535fe8155ffad46cfbf1058e654158db13dddad3dd99eab4e9602:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZWMzYjNmYzljZWRmMDgyMDRiY2M0YWUwYTVmMTMwYzhkODEzYjgxNTQ0ZWQ0NGVhYWJjYTA4ODEzOTg2MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/media/select.rs#L7-L23",
+          "version": "repo-lines-v1:sha256:2ac681f3204d95907995f06e2cca17f8104145d9824bbe51a19fbb70d030448a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NjhjNGVkYTZkNmYwODA4ZTU5YjFjMGY4OGFhNTJhYTk2ZjEyNDU0N2Q1MzAzMDA4M2YzNzdjYzc4YzhmNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZDVkMjBiMjk2Nzk5MDI2ZWM3YjEyZWIzMzVkZWY1ZmNkOTAxZDNkNjM4ZDhiYjY2N2U1MzA5NDU2ZjRlZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bc31641917446b89f938d9a35d28856",
+      "statement": "Linux media reads and controls Spotify through MPRIS D-Bus calls, using org.mpris.MediaPlayer2.* player names and setting the Volume property.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/media/linux.rs#L9-L110",
+          "version": "repo-lines-v1:sha256:eef6375cc173c7184e46bc7ad3d1ab8a4009d8abe64cc42f375ce7a4cbb9d321:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NmJkNGIzYzI2Y2IzYjM0Yzc2ZGRlNzVhOWQwNjU2NzcxN2JmZjgxMzcwNjQ5MzhiNTkwMzVjZDU3ZGIyYmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMTI3M2JiNDQ5YTlhMzlmMjgyMWI2MTgwMGExZjdiOTdiNzk4NWIwZThmNTg5ZDliOThhOGNlMTJiOTYwODI5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwOGNjNmNkMGNiYjliZDViZmM5M2M5YWUwMTc1OWZmYTUxOGRmMzA1NDAwNzFmNzYyYWJjOWYzNTNmNmZiNWMyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6db720ddd93a42358037e579b65b33b2",
+      "statement": "Windows media uses GlobalSystemMediaTransportControls sessions for playback control and reads/writes Spotify session volume or falls back to the default render endpoint volume.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/media/windows.rs#L124-L175",
+          "version": "repo-lines-v1:sha256:e9ba4cc066ccf8d8e539551a4422ba500e9add0647957066687a737112e97a05:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNWMyNTc0ZjVjZDMzYThkYmFlMDQyMjNiMGZmNjI3NzJiMzM2ZDNhNDI1ODI4OTcyMGU2OGE2MjFjZGE1ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZmZlNDU0MDg3MTkyZDQ3M2U4YjM1ZDMxNzZmMjdiMTIzNzJjYTI0YjU1YzY2NGUyYzRiYjMwMDk5ZTc2ZDcifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/media/windows.rs#L22-L88",
+          "version": "repo-lines-v1:sha256:7347b1b51831744abb12b6f03d4f2f2bb337c523c3959f2c7cc74ce2819895b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YmJjZTBhODUxYmI5MDhhZjc1NmJhZmJlZGMxM2RkOTJmZjkxODY3NDA5NjY2Njc1NzUxNWE4MzcyNzI0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MmRhZDRhYWE3NWJhNjVhZTE1OTVhMTY3MzIwMzExMmY0MDQzNTRlNTBiOWNhZTAwZmY4YmQxMWY4ZmRjODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTZmMDhmYTg4M2NiMDFjNTA5OTU4ODllYzg0NzZjM2JlMWU4M2EzN2Y4ZmZmY2IzYzZlYTVmOThjNzQzYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMjU1YTBjMWMzOGZlNDVhMjM0Yjg4ZTVmMGNkNzlmMTFlM2MxMDQ1MWE5N2IzMjBmZDQ3NTIzZjhlZTBiNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f39657f1245b4d3da20c59613f3d9374",
+      "statement": "Other desktop targets return an idle snapshot and errors for Spotify control and volume.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/media/other.rs#L1-L13",
+          "version": "repo-lines-v1:sha256:9485bb5c7c5a5074cc7ed1c53f0d69eec887d0964fb1a24673a6bc9e7ba23142:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiM2I1Y2FjOTAwNjk3ZDc1MjdkZmQ3MjUyOGRkNTczMDFjYzQ0NzI3ZjdkZmI4MzFhYWRhYTk0ZDRhNGM0OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71ff1662c08e4f4784e78186d99b4ea9",
+      "statement": "The Windows setup script requires Windows, installs Node, Rust MSVC, and Visual Studio C++ build tools, repairs PATH to remove windows-gnu entries, relaunches elevated when needed, and optionally runs tauri dev or build.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/setup-windows.ps1#L1-L15",
+          "version": "repo-lines-v1:sha256:390dcbe630182af3184ef1c3a17f73e832fc6d1a1626861debdf240890bb6c4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MGJlMTgwZGE0ZDU4NTQyMzc0NTNmMzU5YzBkZThjMzhkNzQ3OTFlMjk4YTJlZGI2OTNjNjViMDg5YmIyMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZTg1YjA1ZDVmNTA2MDRiMzZjMjdlMzc3OGVhMmViNDIyMmYyM2Q5ZmIxZTMxNDM3ZjZkZmZhYjQ0Njg1MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYmUzNDM0ODQ1ZGUxNmJlZmQ4NDI1OTVkODBmMzAyYWU3MjIyMzA3ZDdmMGMyOTU4N2FiY2RiNWVhNTJjNmMifQ"
+        },
+        {
+          "resource": "repo://scripts/setup-windows.ps1#L122-L169",
+          "version": "repo-lines-v1:sha256:745d1306c58c05c97c469e5ab74c3738b0ab1e5d4bd5d26b82ebe225cda1ca74:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MmUyZjA5NzA0MmZkNzFkOTMzNDE4YTkwNDI4MzIyOTAwNjUzNDdlNjViYmMxNzE0OGM0ZDRlOGRjNDJiOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZmI1ZTgzYTg2MTdhM2YwZjQ3YjZkNzEwMThkMGY2MTU2NjQxYjYyYTZkMGNmMmRlMzQ0ZTYzNmYzYjQ0YTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Mzc3MzA5ODQ0YWY5YWRkOGFjZmEzZDRjMGNhYzg2NjAwZWNiMWVlNGY4Njg4YmI2NjY4ZTk4ZTIzYzQ1MmQifQ"
+        },
+        {
+          "resource": "repo://scripts/setup-windows.ps1#L176-L192",
+          "version": "repo-lines-v1:sha256:29942e51cbf8d0da8997b2feb1b80f25ae88653a824b91c01347836e8cfe2988:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZjZiN2QyY2Y3Mjg3OWFjZTJiZThiNzY4NDY0MjNmMzk5YTA0ZWIyOWNjYTQ1M2UwYzMxYWNjNDIxOGRlYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3ZGFjZGQzNjM4YzBmZTJmYTgyZTRlMjg3NWFhMjk1OTFhMzUzZTY5YzRlZTdhOGU5ZmIzZjE0OGJlZGUzZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_852a2d4982584d00b4175e1c3e781f3c",
+      "statement": "The frontend media bridge checks for Tauri internals and invokes now_playing, media_control, and media_volume; the desktop plugin logs only in debug builds.",
+      "evidence": [
+        {
+          "resource": "repo://src-tauri/src/lib.rs#L11-L24",
+          "version": "repo-lines-v1:sha256:c386ab34c48fc6f28485d380f657b8509f1365f4d957961babf57f64f8fc584c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YTQ3MDBkMzEyMmE3ZGIyZjIxMGVlZjRlOTMxNmQyZDVmZmQwNDkzMjhlZTllMDYyMTk4ZTJjOTkxNzgyNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZDQ0MWYyM2M0ZmJjNjEwMDc2MzcxM2QwNzk5NDJmMTRjYTE2ZTE2OWE2MGRiMTJiY2JkZDA3NTNkNWYyZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNjYyOTFkMzMxMzM1YWE5YTY5Y2Y2YTQ5YTI4OTFiZWU3NzZiOTMwN2M3ZTVmMTEwYjE2MGM0ZjE2NjI2YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMjBmZDI2M2Q5MDg2NWE5ZTQzZjc3NzI5ZDU3ZWEyZWY2ODQ4NDQ2YmI5ZjcyNzRkZmNlM2MwY2MyNmEwYTIifQ"
+        },
+        {
+          "resource": "repo://src/lib/media/playback.ts#L1-L33",
+          "version": "repo-lines-v1:sha256:d84345450301bb830796819c33a2e5890250d36e177e34b8a23e1fbfea3535db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkODZlNDE3ZmQ4NWFhZTQ1ZGYzZDcxMjJlZjZlNDkyYTBmOTBhN2E3NDk0YTRlNzZhYmMzYTQzMmRiMTQzNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T18:24:18.176Z"
+  }
+}

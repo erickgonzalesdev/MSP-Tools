@@ -1,0 +1,116 @@
+name: OpenWiki Update
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * *'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'openwiki/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.github/workflows/openwiki-update.yml'
+      - '.github/scripts/**'
+
+concurrency:
+  group: openwiki-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          # Full history so `openwiki code --update` can diff HEAD against the
+          # commit it last documented; a shallow clone hides that commit and the
+          # update runs against an empty change summary.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Install OpenWiki
+        # mermaid + jsdom add high-fidelity validation of Mermaid diagrams.
+        run: npm install --global openwiki@0.11.0 mermaid@11.16.0 jsdom@29.1.1
+
+      - name: Update OpenWiki and README
+        id: docs
+        continue-on-error: true
+        run: |
+          node .github/scripts/opencode-proxy.mjs &
+          proxy_pid=$!
+          trap 'kill "$proxy_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:43123/health >/dev/null; then break; fi
+            sleep 0.25
+          done
+          if openwiki code --update --print "Update the wiki for the repository's current state. Reuse existing pages where accurate, focus on changes since the last update, and submit the plan promptly."; then
+            node .github/scripts/update-readme.mjs
+          else
+            exit $?
+          fi
+        env:
+          OPENWIKI_PROVIDER: openai-compatible
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENAI_COMPATIBLE_BASE_URL: http://127.0.0.1:43123/v1
+          OPENWIKI_MODEL_ID: 'deepseek-v4.1-flash'
+          # The model defaults to high reasoning effort, which produces long
+          # planner/tool loops; low effort keeps updates within minutes.
+          OPENWIKI_REASONING_EFFORT: 'low'
+          OPENWIKI_OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED: 'true'
+          OPENWIKI_PAGE_CONCURRENCY: '3'
+
+      - name: Remove transient OpenWiki run state
+        if: ${{ !cancelled() }}
+        run: rm -f -- 'openwiki/.run.json'
+
+      - name: List OpenWiki update paths
+        id: paths
+        if: ${{ !cancelled() }}
+        # Missing optional paths are skipped: git add fails on a missing path
+        # and then stages nothing.
+        run: |
+          delimiter="openwiki_paths_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "list<<$delimiter"
+            for path in openwiki README.md AGENTS.md .github/workflows/openwiki-update.yml CLAUDE.md; do
+              if [ -e "$path" ]; then printf '%s\n' "$path"; fi
+            done
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create OpenWiki update pull request
+        id: create-pr
+        if: ${{ !cancelled() }}
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          add-paths: ${{ steps.paths.outputs.list }}
+          branch: openwiki/update
+          commit-message: 'docs: update OpenWiki and README'
+          title: 'docs: update OpenWiki and README'
+          body: |
+            Automated OpenWiki and README documentation update.
+
+            Documentation result: ${{ steps.docs.outcome }}
+
+            When the result is `failure`, this PR intentionally preserves only the
+            pages completed before the failure. Merge it to make that progress the
+            baseline for the next scheduled run.
+
+      - name: Annotate OpenWiki update pull request
+        if: ${{ !cancelled() && steps.create-pr.outputs.pull-request-url != '' }}
+        run: echo "::notice title=OpenWiki update pull request::${{ steps.create-pr.outputs.pull-request-url }}"
+
+      - name: Propagate documentation failure
+        if: ${{ steps.docs.outcome == 'failure' }}
+        run: exit 1

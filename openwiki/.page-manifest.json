@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/config-service.md": {
+      "pageVersion": "sha256:eb3edc05f892d437d6e0dad6d89067848db238d325fb810b0a43d6c76e46492c",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    },
+    "/openwiki/architecture/desktop-runtime.md": {
+      "pageVersion": "sha256:0c70f120c5d21073afdf37b46ac17c28f252979a18c75b5a112840901dd222cc",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    },
+    "/openwiki/architecture/frontend-dashboard.md": {
+      "pageVersion": "sha256:46a7643048d7c35c4738a1ba2f3b05fe40c1873e4bdc2a38d0bada865bfa5fe4",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:2abe18e49be886338189dc9459da5d679558ba1cc03a77fb3af594753e559f9e",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    },
+    "/openwiki/workflows/build-test-release.md": {
+      "pageVersion": "sha256:be29fd053c80a9fe75ad1462a26a90a7c6ed4e14622988d9cb512e0852ae3869",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    },
+    "/openwiki/workflows/docs-automation.md": {
+      "pageVersion": "sha256:fbc0184f595e3c860cabf3ef04deb4018551479877e1e54f534e7463113e06ec",
+      "completedBy": "pi",
+      "completedRunId": "265e3270-85e2-4582-a2fc-2c040b120da0",
+      "gitHead": "ccb5653452190d15e264fdc30a53e90180659fd9",
+      "sourceFingerprint": "sha256:3f8953f046b955ef56274034d7d05db9fd08e2c926e3f6119eed5dce5294de4f"
+    }
+  }
+}
