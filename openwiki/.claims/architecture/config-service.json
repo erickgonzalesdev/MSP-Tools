@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:eb3edc05f892d437d6e0dad6d89067848db238d325fb810b0a43d6c76e46492c",
+  "claims": [
+    {
+      "id": "claim_11fd2ea3e6784703adfa2b0256bab748",
+      "statement": "The web runtime provides a config middleware for /api routes, mounted in Vite development and run as a standalone HTTP server with static-file fallback.",
+      "evidence": [
+        {
+          "resource": "repo://server/config-server.mjs#L16-L40",
+          "version": "repo-lines-v1:sha256:481d8946f1f41bb99cb99b9568efd3f628cb9d3a0042b55120e85b3f6d9a7d79:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxNDkwMzYyYmNkNDIyMTFmN2I1NTJhODhjMDIyMzc0ZDIzNGU2NDhjODE4ZTNmOWIxMmIwNzQ5MzQ5YTcxMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjM2EyMDc3NGQ1YzJiYjRjNzkwYzE4ODkwYTljNDk0Y2NiNTEwZmM4ZThjMDllYzc0NTE5YmMxNjRmYzc4NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NDhjNGNjNDg4YzE3ZDgxNmU2NWNmOGFiYmVlYTM0MmVhYWU5YmQwNTM4NTYwNjc3NGFiZDQ5OTA5NDE2MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://server/config-server.mjs#L186-L194",
+          "version": "repo-lines-v1:sha256:5a20fa02bd650f1112f301134eabb999c6d948f2c3535a8ca0198ed6235ba723:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM2MTQxN2FlZWI4NTNmOTA0YmQ4MjJlZjFlN2ViMjZmNTg3NWYzNGViOTA1NjcxMGY2ZDc4YjJmOWRmMTY4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE3MzQ5MmQ4OTQ2YjFkMGY5ZDljMDRiNzA0YTkyMGYyNGY4OWVmN2M3ZjczMTFhODU5OWQxMGM3ZjYzNThkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWJkNGM3OWE3MTgyYjlkMjg2ZGEwMTNhMWFkNjEzNmFiNjk3MDVjNGRlZTBjZWJkZGU5OTNhOWMyZTUyY2M1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://vite.config.ts#L12-L18",
+          "version": "repo-lines-v1:sha256:1a11a28b4f325d53fbc4ca9f4e4804d26634a7ea99f7fac8b2e64d8d6e972ff0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY5MzQ2NjdjM2E1MjQyMGZhNzI3Yjk1N2EyZjZmZTBjYjE2OWY0ZTBmYjA0YzE0NjE3ZTJkMzJiMTI0Mzk1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MzYTIwNzc0ZDVjMmJiNGM3OTBjMTg4OTBhOWM0OTRjY2I1MTBmYzhlOGMwOWVjNzQ1MTliYzE2NGZjNzg0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYzOTIwMTdkMGIxMTNiMWFjYzMxZTA5NDQ5ZDAyYzQ5MWVlMTZjZjI1OTQ3ZDM5ZTNhNGEzYTU5NjE3MTFhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcwMjY5MzQ2Y2NhZTRmNGE2OTBiNzY5Y2JjZTI0MTA3YWIwZjFlYzU0YjdmMmJjOWQ3N2M5NzVjZWQ3Yzg3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_be5ef2f929954be3ab7aaec63d171f64",
+      "statement": "The config service defaults to noc-config, dist, and port 80, while the container uses /config, /app/dist, and port 80; Compose maps host 8080 to container 80 and mounts ./noc-config to /config.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L16-L20",
+          "version": "repo-lines-v1:sha256:01bb2eec755bd4705df777e17beeb4fbf264f6734f529142461e4ff61d2b0f20:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NTQ3NjRhMzUxNzliYmFlZTBlYmMxMjA3Mjk1MTgwNGQyNWJhMDgxOGIzZDM5YzM3YTM4MTZiNGExNWU0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYzNDFhZTEwN2YxYWE2YmM2N2YwM2QwYjYyZDMwMTMwNzlkODNiNWJjMGMzMTMzNTVkZjM3MWI3YWQ3MmZiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdlN2RlZDg3MmExMGYwYTI2NmI5MmU4OTQ0OWIzM2ZmZTdmNTdhZDViZTIzNGFmOGJiYWUwNTM0NTA4NzhmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L5-L8",
+          "version": "repo-lines-v1:sha256:c76edbadec3d6c5d349815d8ccee97826960486cd86105824923dd82a553c85e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmMxNmVkMjM5YTM2NTFiNTA3OWMwZTRlN2YwNzg0NGVhMzI5Yzg3NjI4YmY5ZmNjNDYzNjc3MzNmNWUxZTkzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ5Njk0MDcxNzI3ODY3YjUwZmYyZjk1YmNjYTc3NTE2ZmE0ZTU3Zjk2ZDhiOWFhNGJkNjlhNzgzNmUwNTM3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBjMTMyN2E2ZTVhZDE2NDkxYTIyOWZlOGM3MDljYjg2Y2ViNzY2MWIwYWRmZjc1ZjU4YzYyODI2OTFiNmQ1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTUzMWUyNjAzOThhZDYxMDkxNGRmYzI4ZjA0OGQzOTI2NGJhN2Q1MDMyNzhkZDJmOGJiMWM0YzE0YjQ5OWQ5OCJ9"
+        },
+        {
+          "resource": "repo://server/config-server.mjs#L11-L13",
+          "version": "repo-lines-v1:sha256:99dfc64f5e3fbf12883d7aec02977d5d08fe6f1eefbe5c6bd63d62300725194c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2YzMmY4NWU5MzA4ZTczM2M2YjIyZjA5YmJiM2VkOGMwNTFjNWM5ODZjNTdjODliOTk3NTcyODYwZThlMTlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU0MjY3MjUxZDgzOWRmNWE4NzI4YWZlNGRjMDI3YjA0Y2Q0ODIxMTE4YzExYWYyNjNkMjI5N2NiMzFhYzlkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg4OGZhM2M3YTRhYmE5OTY1ZDk5NjlhM2UxZTlhMmRjZjFkMDQyYjRkNTIyYjVlOTE0Y2VlZjQyNThlNDZjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU1NDdkZTRiNGFlNzRhZGUwMDVlNWQ3YTUyZGRmY2I5ZDBjOGIyYmNmNTYyMDI3ODI3NjcyNTljMTg3NzI5YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_02041308fb0c4b069e37d7c33ee4b49e",
+      "statement": "The config API exposes GET/PUT /api/config, GET /api/config/revision, POST /api/rss, GET /api/map, GET /api/calendar, and GET/PUT/DELETE /api/logo, with request body limits of 1,000,000 bytes for config, 20,000 for RSS, and 200,000 for logos.",
+      "evidence": [
+        {
+          "resource": "repo://server/config-server.mjs#L50-L118",
+          "version": "repo-lines-v1:sha256:844532cb21bebdd859379de0a1f444a8948065c8acb156a09dc7da003e8a1fa6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZTA3ZGM3NzBhMzQ4ZWMxYmU0MWFjN2ExYjAyY2Y4OTY3OTI0ZDhiYTk5ODk3MzgwMjQ3NGQ1MTg1NjkwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlZTYwZWJjNjdkYTMwMmI4Y2NlYWZjMGFmNzZiZDg2ZmRiNjBlNDg4YTczNzE3YTA1OTlkNTQ0ODA3OTFiZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjZiYzU3NjVmZjRlZjA0OWJkYjc0ODdjOWJhOTg2MzhlZjQyZDU3NTJiMWNjOWE2ZTBkYjZhYjUwYzg1MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4e7844308ab4d389306224ac26c4786",
+      "statement": "Config YAML validation requires version 1, a branding object, a main/classic/wallboard or legacy page, positive rotation seconds when set, and HTTP(S) feed URLs; invalid writes return 400 without overwriting the stored file.",
+      "evidence": [
+        {
+          "resource": "repo://server/config-store.mjs#L10-L55",
+          "version": "repo-lines-v1:sha256:b6cf98e412dd6808ed0d85947b460bf5d01807ffd1bd5a2c7fa5a9d2616f5645:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmODdmYWVkOWQyM2JlOTEzODA0MDQ1ZTc5ZDc1ZWFmNWE0NGNiOTdjMjhlZDQxNDYzNTE4OThhYmNiOGY0YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjU3ZDhiZDVhMzRmZTgzNTEyNDUyZjNjOTlmM2RkYzU5ZGU2M2IyNDJlYWZjZTM1Mjk4N2M5ZjNlNmE3MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MmRiMDMyNmQxOTA2NjA1OWJjNzI0Mzc4NzQxNDYyZThkNDg1YzdiZGUwOWZhMGJiMWRjMGRiYTU3YzNlYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMTA3MzcxODE4ZmE0ZmVmMDRmZmJhODI2NGVhNTEwMjZiZWUxOGQyOTFmNmExOTQ0MTNlZWE0YTgwZDQ3MGYifQ"
+        },
+        {
+          "resource": "repo://server/config-store.mjs#L72-L79",
+          "version": "repo-lines-v1:sha256:2acdbf9258fe8d5a9343ebf8332207719769f3533d15cb23f94f1ecedec3a1f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYyMTcxNDYxMDAzNTQzYmNlMWVkZWVmMzBkMjk2NGZlMjU5YmJhYzY2YTUxZDBjMTVkZmYwMDJlZjJkZTI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFkZmY1YTk3NTk0Nzc5MDBhYTYwY2Y1ZTRhOTQwNjE2M2M1MmUwMThiMjM5NGEwY2IwYTdkYjExOTc0NjY3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTRmNTA1MWQxNDcwZTY2NmFkNmI3OTI1YWJlMWMwZTJkN2E4ZjY4ZmFlM2U0NzA3ODZlOTU2ZjU0N2FjYTcyNCJ9"
+        },
+        {
+          "resource": "repo://src/tests/unit/config-server.test.ts#L23-L30",
+          "version": "repo-lines-v1:sha256:552c7b67f5faf8b44ba4ef7609f4972f8c088d51b07182d5b6c11e148dced015:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFjZDRjM2UyODZkYTYxOTRjMjEwMTNkYmQwYmNkMDdlZWVhNDBjYTJmMGU0ZDNkNmJmMzY4ODViOThmODFkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMyNGM5MzE5Y2YzNjc4ZmE0MWU5YTU1YmE0NzhlYzliM2FiNTEyZjE3MmZmMzA0NjQxNGQyMDg4N2JiMzlkNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNkZTNmYzY5NjU0M2MzNWQ2N2ZhMTcyNTA3MWQ0NTQwNTNkMDg2ZjI0YTI3NTRkYzE0ZTQ1NDEzYThkN2ZhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzMxYTE0MzIwOTRjOWU4OWIzNmNlZjczMTQ1OGMwMjM1Y2RmYTcyODA0MTQ2NTY0MmNmNzI3YTljZDhmNDI1NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc49dcc27ed04658a891e702876376a7",
+      "statement": "The configuration revision combines the mtimeMs:size stamps of dashboard.yaml and logo.png, using 'missing' for absent files.",
+      "evidence": [
+        {
+          "resource": "repo://server/config-store.mjs#L116-L124",
+          "version": "repo-lines-v1:sha256:908cb89458dc0c9bb4fdea7e8f589b8e838656e7a8e94c5557dad8842f61f93a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjllYzk0Zjk0ODlhZjY1MDVkZDkwMzc2NDhhMGI1ZTQ5NTM3NDc1YTQyMmY4YWJkNmMxOTBkNzFlZDA2NzczYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzFjMmZjNWUxN2EyZTNjMmE4NzEzNDkyYzc1NjJjNTNjYWIyYzk4M2I3YzM3NmE0NzllMGVkYWM2MDI5ZjQzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZkMmU2MTlkNmIzODQwMWZiNDcyMTg1ZWQ1NGNkNWE3Yjg4NzhkZDAwM2RhNGY5ZmFmMmYwNzBhZDMwMjgyOCJ9"
+        },
+        {
+          "resource": "repo://server/config-store.mjs#L82-L86",
+          "version": "repo-lines-v1:sha256:56f4f055a5d5ef6ac38342454719acabffa0c028c5b4402046903f422ae110f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmViMTkzNmE3YmExYWVkOWMwZjAzNjBhNTNmMjAxODI0ZmJhMTM5OTgzM2QzZjY0MTA2ZmE3ZWI5NjVmNDdhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDIxMDczNzE4MThmYTRmZWYwNGZmYmE4MjY0ZWE1MTAyNmJlZTE4ZDI5MWY2YTE5NDQxM2VlYTRhODBkNDcwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTZiYmY0MTBmOGNkMTUzNTlmM2E1NDUzZTJiNThlNjYyOTBmZjBjMjNjYzNiOWJlNjgwNDg2NjZkMjQ4NTk3OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d84233fb2320481abd2bb06ed34cf3a2",
+      "statement": "Remote feed fetches accept only public HTTP(S) URLs without credentials, reject private or local hosts, use a 15-second timeout and 4,000,000-byte limit, and RSS results are sorted newest-first, capped at 40 items, with per-URL errors returned.",
+      "evidence": [
+        {
+          "resource": "repo://server/remote-feeds.mjs#L13-L90",
+          "version": "repo-lines-v1:sha256:17f97936fddd1ff6e2559b95a1f8713e44478af916d51d5b6f0c807146523c25:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZTMzMWI2MWYwNDA0MjIyNmMyODIzZTFlMWJlNTBkNzU1MTVhMGVjZGFmNWVlMzcyM2ZjZmQ1ZTZlMjg0YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNTQwMDkyNmJiYWE1NTk1ZmRmMjE0YTNiY2U1MTM0NGFhMTI0MmQzYTI5ZmM4M2NlZjZmYzQ1NWZhZDRlYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YmFjMTVlMzkyOWU3ZDA0ZjAzZGJhY2NkZWRjZGFhNjNjNmFlM2Y4ZDhlNzg5ZjYyMzkwNTAzZDE3NGQwMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMThhNDM0NzkwYzYxNzE1MmMxNDIyMjg1NDFiNTgzOTk0YWNjZTI1M2ZiODlhZjViOTJiZmZiZWFjYTQ4MGYifQ"
+        },
+        {
+          "resource": "repo://server/remote-feeds.mjs#L383-L397",
+          "version": "repo-lines-v1:sha256:c96359c06a0ece89618d2fcf0d3d09440cc9d001621fc0829b467cf8ebcd8d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYTUxZWUyM2Y3MGJkZGRiYzhhMjgyMjk0YzIxOGMxMDc3OTM5OTM4ZWQ0Njk0MzA4NjVmNzZkMDRmYTI2MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MGQ0NTM2NTNiM2NkMDgyODk2ZjBmMDM1OWU1MzIxNzJkZTNmZDI0MTQzMGQ5NmE3MjliY2U5MWIxMzRiMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZjRlZTQ5MGQ1YjQwNDhmYTUwN2MxOTJiMGVkNjUzM2M2ZmFkMmNhODY3ZmRlMjNkNTM2NGU0YjE2NjhjMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_135d9e0370694fadb78c0602d04fd59f",
+      "statement": "Halo map loading requires HALO_BASE_URL, HALO_CLIENT_ID, and HALO_CLIENT_SECRET, supports optional HALO_TENANT, and geocodes missing site coordinates through Nominatim with a noc-config/geocode-cache.json cache and 1100 ms delay.",
+      "evidence": [
+        {
+          "resource": "repo://server/remote-feeds.mjs#L183-L197",
+          "version": "repo-lines-v1:sha256:f7f05488b41bc92504147458f8829e14b5d623826122f000cae95c89b06f9884:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlOTYxYTBmOWZmOWRlOWVlMDBmODZkNGUwODdmOTRkYzU3NDRjNGFkYTkzNTdiNTEzYjQwMTZmNDIxMGY0NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjIzNTk2YWViYTVjOWViZjAwMjJjMmNlNzJjYTAwMTEzODNmZTA5MDc5YmNkMjI3MjhiOGM2MDAxZGJjM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MjAxZWVkYjgzOTZjMzY5OWQxYWYwYjRjMzUzYzNjNzZjNzBmMDhmMjAxNGQwMGE1YzVmNWZlY2RmZDMxYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDBhYWRlMTYyZGZkN2EzMjJiNjRhYTU5NDIyNDQ0NzY1NzhiNzMyMjg1OWIzOGYxNDhkZjNmMDRjMmE0OGYifQ"
+        },
+        {
+          "resource": "repo://server/remote-feeds.mjs#L228-L270",
+          "version": "repo-lines-v1:sha256:d437c8be7f8e4f2526f46002a7e0acc0870875e93dc173dad7db0f845b1701fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5YzIyOTY4ZGJhMGM3ZDZhNjU4OGUyYzIzM2UzOGJiMTAzYzNmNjk5YmQ5YWM4MDQ2ZDBiNTQ2YzRlNmIyZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjc2MzVlZmVmMmE2NTdlZTliNDNmZDQ2MjliMTRkYzViNTc3YjVhMzAwZjYyMTFjN2NmOGMxNTUyNTVkNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZTA0YWVlMTMwNDUzZjc3OTRiNjU1ZTI2ZjQwODQ3NDllNWE1ZGMyNmZiM2ZmNDllOTFiNzEwOTg5Y2M5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YzYyNDA4Mjc4MGIzNDAzYWRlZGZhNWNkMjNmZGY4ZGJkZmQ0ZWE1Y2NiZjczNzg5NWY4N2Q5YjU4NzNkNmYifQ"
+        },
+        {
+          "resource": "repo://server/remote-feeds.mjs#L409-L450",
+          "version": "repo-lines-v1:sha256:2f4a8611afbd7ee6942e93a570d5d44fec3ceff54d3e06022d563e42f0767429:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNWJjMzA4MTZjMGI1M2M0MTdmMzliMTlhMWNjMWZiYmQ5ZDE1ZWJmMWNhNmZjNjBiNmNmYWUwOTYwNTQ1YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZjNlMjM2YmY1MmRlODEzNzAyZWVhMTg5NjM1NDNhYTIwMGFiNjVjZGI1NWYwMWViZDZiYzkyMWQ5NThmNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a15a5013decf4b97adcf7ef8dece705e",
+      "statement": "Calendar loading prefers Halo appointments for a two-day window when Halo is configured, otherwise parses the feeds.calendarIcs URL, and reports source none with an explanatory note when neither source is available.",
+      "evidence": [
+        {
+          "resource": "repo://server/remote-feeds.mjs#L313-L370",
+          "version": "repo-lines-v1:sha256:b0a1ce6218d039596c86fd02fb2b9240efcb77d6da4f77f7ae5509507f4984b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTAzZDM3YjI3ZjFhYTNiMDc1YWVmMjc2YTRhOGJhZmM3N2RmMGVhYTA2Y2IxOTFiZWRmMDc0MTIyNjA2NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MGI4OGEwNWQ1YjUzODQ3NjAyMjliZTYwNTcyZmU2MmIxYzI5Y2RjNTdlZGI1ZTY5NTFkYWE0ZmQ0NmM4MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlOWJiZjcxNzczY2Y1ZTE3MzhjNTRkNzk5OGNkNmVjN2Y5MzBhNmQwYWIwNTdkOTVhNTUyM2IzY2M1ZWE1NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNzE2YWQxN2Y4ODAwNDBiODI3MjFjYmE4OWI0ZmMwZGNmY2I1MDBmYWU2MzRjNDdiMjVmZTVhNjNjZWJiNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d00233583ae4d67b817cdbd03a63994",
+      "statement": "The Dockerfile uses Node 22 to build the frontend and run the config server, and the Compose service maps 8080:80 with the noc-config bind mount.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L20",
+          "version": "repo-lines-v1:sha256:d12f0b52b07e52c2bcd4d188170bbed2ffc84633f8b941f627ae86f66185a5de:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NzZhNjM5Yzc0ZGM0YjU4MGE3NjZjN2E2ZDYxZWI4YzdlOTliY2I1YTc3ZGM0NGRmNDM3NTc2ODI3MDUyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MzQxYWUxMDdmMWFhNmJjNjdmMDNkMGI2MmQzMDEzMDc5ZDgzYjViYzBjMzEzMzU1ZGYzNzFiN2FkNzJmYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L1-L9",
+          "version": "repo-lines-v1:sha256:780002d79ef1776c11074947b92c105e831175a200fcc522cfa2114d80de9881:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3M2ZjY2RjOTllYTgzNTk2N2M3ZGVlN2VmYmVkMWYzY2E4NzI2MGQ5MjkzMTg1MGZkZDY2ZGE4Y2IxMmYxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUzMWUyNjAzOThhZDYxMDkxNGRmYzI4ZjA0OGQzOTI2NGJhN2Q1MDMyNzhkZDJmOGJiMWM0YzE0YjQ5OWQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T18:24:18.176Z"
+  }
+}

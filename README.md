@@ -64,6 +64,20 @@ Then open `http://localhost:8080`. Wall settings are saved in `noc-config/dashbo
 
 The header board menu comes from the `boards` list in `dashboard.yaml`. Watch reads the RSS URLs in `feeds.rss`, which starts with the MSP subreddit. Area plots Halo sites when the config service has `HALO_BASE_URL`, `HALO_CLIENT_ID`, and `HALO_CLIENT_SECRET`. Calendar uses Halo appointments with those same settings, or the published calendar link in `feeds.calendarIcs`.
 
+## Documentation
+
+- [OpenWiki home](openwiki/index.md)
+- [Quickstart](openwiki/quickstart.md)
+- [Config service and web runtime](openwiki/architecture/config-service.md)
+- [Desktop runtime and Tauri commands](openwiki/architecture/desktop-runtime.md)
+- [Frontend dashboard architecture](openwiki/architecture/frontend-dashboard.md)
+- [Build, test, and release workflows](openwiki/workflows/build-test-release.md)
+- [Documentation automation](openwiki/workflows/docs-automation.md)
+- [Test guide](src/tests/README.md)
+- [OpenSpec](openspec/README.md)
+
+OpenWiki and README updates run automatically via `.github/workflows/openwiki-update.yml` on pushes to `main` that change non-documentation paths, the daily schedule (`0 8 * * *`), and manual dispatch. The workflow uses OpenCode Go with the `OPENCODE_API_KEY` repository secret and opens or updates a pull request on `openwiki/update` rather than auto-merging.
+
 ## Template origin
 
 Forked from https://github.com/alysonhower/tauri2-svelte5-shadcn

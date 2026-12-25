@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:be29fd053c80a9fe75ad1462a26a90a7c6ed4e14622988d9cb512e0852ae3869",
+  "claims": [
+    {
+      "id": "claim_6c2b1de8b9fb4111bd1a1e089f7e0977",
+      "statement": "package.json declares npm@11.16.0, app version 2.2.0, and scripts for dev, build, preview, check, format, lint, tauri, Windows wrappers, unit/Rust tests, and the combined test command.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L1-L66",
+          "version": "repo-lines-v1:sha256:5f606ac2a1b35dbc558b016df2922c7d803819810fd114cabf7772135a0c4537:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_afb37f4e9e5f4a85814dd26a489e0088",
+      "statement": "Vitest runs with jsdom and src/tests/setup.ts; frontend tests cover parsing, boards/feeds, dashboard, NOC polling, alerts, schedules, screen fit, playback, and zone budgets, with Rust tests under src-tauri.",
+      "evidence": [
+        {
+          "resource": "repo://src/tests/README.md#L1-L160",
+          "version": "repo-lines-v1:sha256:8717b0e65d527ceec482edcfdf513b333e5a59bf88b9bbbfcd0a820667a3fd46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3YmMzM2M1ZWNjNjVmY2JhMDVmZjE5YzQzMjI2MWJhYTNhZDNhYjEzMzZiMjhjZmMzODdkZWEyMTk4ZDdkMTY3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NjM2M2ZjMTAyZWJlODhlYTMzZDE5YTM4NTRiODljM2RkZjBkYmJkZmU3MjQxYzViNWU0NDBiNzhhODYyZWRkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMTgwZDMyMDlmNTYyYzdhMzBlMTFhNzcwMjhkMzhlZjhhZTliMjAyZTU1ZTYzZDU2ODEzMDBmZTg2MGRiM2M5In0"
+        },
+        {
+          "resource": "repo://vite.config.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:0dc8e971542f3451e390f8b6d819bcdb98b9909a735f1d74eaf47837dcb94601:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZGNhOTQ0NjMwM2JjYzA5YWY4ZDMyOWEyNzU0ZGVhNDAxZGFhNmEzYmNjMmMxNDc2MTQxODc3NDhlYzBiOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMTkwZjYzN2RmNTZiNWNhZGJhOTZlYTM1ZjI5MWQ0YjdiNGI2NzY0MDdkMTc2ZGFhODk1MTc0ZDcwNDA5ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NGYxZWU4MTExYzBiMWYwZTkwOGJlM2NlMGZiYjc4NTliMjc3ZDkyNDRlOGRlMmY3NTFjNzYxYjFkZmNjMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a099f753e89449d8e27cbfefddc0154",
+      "statement": "The build workflow runs check, lint, unit tests, Rust tests, and a Tauri build on Ubuntu 24.04, triggered by pushes, pull requests, and manual dispatch with concurrency cancellation.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/test-build.yml#L1-L60",
+          "version": "repo-lines-v1:sha256:a9997144e3a52d6964a3a3033e3e78b99831d5fcc6afe0e723067708edf01317:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MjM0YzRmNjlhNmIxM2MwYjI4YzkwYzZmM2E0YTc5YjZhMDU1YjFkZGRkYzZjOTVjNzk5ZmQ5NjcxM2U1Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NzAxZGUxZDYzNjY1ZDliMThlMzBhZWJjMmY4YTU0Y2Y5YjMyMjQxOTRhYjkyZTdjN2RlMTE4ZjBlMWZjMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7cf14b4c20a4a0994d74edf4c600606",
+      "statement": "The release workflow runs on version tags or manual dispatch, resolves the tag/version, checks stable SemVer, and validates matching versions across npm, Cargo, and tauri.conf files.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L1-L93",
+          "version": "repo-lines-v1:sha256:635d1da9f27068c4811f64e37cbe9b15c630fce6d391953fe58995fd2381d304:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzM2QxYTk5MDY3ZDYwYTFlZmIxYzQ5MTVlODM5ZDZhZWU0ZDBjOTFhNWIyMGQ2YjgyMTFkNTE5OGYyNmZkMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMDc4NDhhNDM2NjY1NmIyYmE2MTk3YmUwMmI5MjA4MTQ1NDZmOWQ5YWQwYjUzMzllNGMyNmEyYzk0NjUxMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMmNmYTFjOTM3YzQ5MzIzMTNkYzJjMDQ5Yjc1NjRhNWQ1Y2U5OWIzY2FiMTcyYTA4MGE5Njc0YzhkOGYyOGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6c6f30d80534a8183ace3d4715484ed",
+      "statement": "The release workflow rejects already-published releases but allows drafts.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L88-L106",
+          "version": "repo-lines-v1:sha256:4ad29e7bf5a4bdcf373823f0de5eeb78c1092abe6f81e61d507cdda4a5da1c0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MTc0ZmQyNTVjZTU2NzBiNDc4YWYwNDZjZDQzYzY3MzRmMjA2NTljZDExMjM4NWY3NTMzMDc1ODNiZmNkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMzQxMTBhOTlhYzA3MzljODUwNzAxYjA0ZWQyYWUzYTRmMGQzYzcxMDVjODZiNGRlN2MyMTBjMDhkYmJiNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZmNiYzQwYWMxNDJiN2YzOTM4MjFkMGM4YTk0NGE0ZjIwNGMyYjQ3ZTIwOTk4OGJlNGIzNDM1YTQ5MTQ3ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b12b3381ce34346882dc1c7b3c55e98",
+      "statement": "The publish-tauri job builds a macOS ARM64, Ubuntu, and Windows matrix, creates a draft GitHub release with tauri-action, uses the changelog link as the body, and retries up to three times.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L108-L159",
+          "version": "repo-lines-v1:sha256:0c41ef18c3151077130bb8bef596a9014bd4fa3bde1911390680a0ca32004e58:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTNmYzNjNGY4YjNlYzk5ZGIzNzVjYmE1YjhmMTU1ZjNjOTRiZDZhNzkxYjEwYTEwYTI2ODA4ODBiNDY1NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMTYzZmRhM2U1MWZkZTU1YTVmOTdlNDU0NzA2YmRkZjY4ZjJkNDExOGFiMDQyMWMwZWQzMDJlNTJhNmI2NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NTY0NTk1MGE4OTA3YTFiOGViMmU3ODYxNzdmMGIzNDA3NmRiMGU1ZTE0MzZiNGIwNGQwMmIyZDM0MTU0OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZDM4YzBmMGVhMTIwYzkyMmMzNTA4Njk2NTRlNGE4YTU0MmU5MzY0NTQ3OGUxOGMyMmYwOTdlYWRlNzdmYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b14396d9eae443b3abde8a2c2f38e49d",
+      "statement": "The publish-release job requires a draft non-prerelease with exactly seven non-empty assets covering dmg, app.tar.gz, AppImage, deb, rpm, exe, and msi, then publishes it as the latest release.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L161-L201",
+          "version": "repo-lines-v1:sha256:a0026264649df707d46350a30066b0ad5e1e2fc632f4a84c974faec35037fb22:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjg0YWY5NTk3NTIyZTExNjUxYjIyODcwMzcyMDIxZjk3ZWI0MTViNzcwYjVlMmVmNjJlNmRkMDU1Y2EzNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTQxYjQyOGZkNTdjZmNkZjdhODY0OTdmZTY1MmU3MmQ4Njc2ZjQyNzk4ZDg2Y2EyZDRlMzQ4YzVjMTBlYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NDFmYzI2Y2UzMThlMzUzNzE5NDM3MTAxNDc4MTQ1ZmNjMDAzMjMyZDM5NmI2YzgwYzRhYmM4Mzk2MDBiOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de6b008f5ba24c97b58977e9639d24ed",
+      "statement": "CHANGELOG.md records the current Unreleased changes and the 2.2.0 release notes.",
+      "evidence": [
+        {
+          "resource": "repo://CHANGELOG.md#L1-L24",
+          "version": "repo-lines-v1:sha256:95aebe91b38193cf8f29e177f13f750558c0c0225cd8e73f3c71db96b1b36cf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzljNGNhZmI1MDRhMjFmODkxM2U0ZTBlNjZmMmZmN2IxMTkyYTEyN2M2ZjU2NGFhYjM3OWM4YjVmYTliZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZWJhZmVjYmRhOWRmZDZiMWIyM2FiYjBiMGMyYjU2Zjc3NjA5MTlmNDRhNjkxODY1MDc0NzAzYzkwODA2OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMDk2NWI3ZjlhYzcxODA3ZTM1MTY3YTE5MWIzZjQ1NmVjNzU1MTY3YWZjNTA4NDVmMDhkMWVkNTk4YjgyY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_379a51420a404d61be6e62e8d8e06413",
+      "statement": "OpenSpec config uses the spec-driven schema, describes the Svelte 5/shadcn Tauri 2 and web build context, names the Worker data sources, and requires focused proposals, WHEN/THEN specs, small tasks, and Svelte 5/shadcn design guidance.",
+      "evidence": [
+        {
+          "resource": "repo://openspec/config.yaml#L1-L36",
+          "version": "repo-lines-v1:sha256:a73904322e2024f17e89eab21ad1ad16ae4d8c24576460bda9e2774c37fc8372:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YjUzZGQyNGZiZTdkMTljOGIwZjBkZGNjZjVlODI2MDBjNWMzNzJjNzZiNTdhMmE4OWRjMzRkZmIwZmM1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNDVmMjQwMjg5M2I0OGY4OTU5NTk5ZjYxNTEzZmViMGI4M2I1NDcxNGFjMDUwOGI5YzBmZjM5OTI0MmNlZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_282a7694a90a4359827084807dfb6f4e",
+      "statement": "The Windows setup wrapper checks prerequisites and is invoked through setup:windows, dev:windows, and build:windows scripts.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L12-L28",
+          "version": "repo-lines-v1:sha256:b1e42e36e20051a286d796801c97682a40ded68cf5a8240bfc347f6b426ae6bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3M2NhMGRkN2QzYTM4OWJiODNhMzhhMWIzYzQ5MzhlZjA5ZDFmZjhiYTYxYzA3NTM4YTE1NTNkNDkyYmEyZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNTAzMjQ5NjI1NjU2ODVhNTljMzk3NWUxYTU0MjRhODE3NWJhNDBmN2RmYTNhMDk2NTc5MTliMjFjZDkyNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkNWI2NmQ0MDFiNzUwZWI5ZjEzYjBiMjIxN2Q3ODQ3ZjQwMjIwMzNiYzU5MzM2ODdkMmIxNzA1Y2EwMDk3NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYTU5ZmMzOGVlOTkyOGZmNGUxZGQyNzY1Y2UyZjAzMTI2ODgwYzM0OTQ1ZjJlZjk2N2RkODc2MzNhMGRhNzUifQ"
+        },
+        {
+          "resource": "repo://scripts/setup-windows.ps1#L1-L15",
+          "version": "repo-lines-v1:sha256:390dcbe630182af3184ef1c3a17f73e832fc6d1a1626861debdf240890bb6c4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MGJlMTgwZGE0ZDU4NTQyMzc0NTNmMzU5YzBkZThjMzhkNzQ3OTFlMjk4YTJlZGI2OTNjNjViMDg5YmIyMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZTg1YjA1ZDVmNTA2MDRiMzZjMjdlMzc3OGVhMmViNDIyMmYyM2Q5ZmIxZTMxNDM3ZjZkZmZhYjQ0Njg1MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYmUzNDM0ODQ1ZGUxNmJlZmQ4NDI1OTVkODBmMzAyYWU3MjIyMzA3ZDdmMGMyOTU4N2FiY2RiNWVhNTJjNmMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T18:24:18.176Z"
+  }
+}

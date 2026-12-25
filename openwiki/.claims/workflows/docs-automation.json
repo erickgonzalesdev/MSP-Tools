@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:fbc0184f595e3c860cabf3ef04deb4018551479877e1e54f534e7463113e06ec",
+  "claims": [
+    {
+      "id": "claim_60566ec259204c1c8c9c7f7b20829b5b",
+      "statement": "The OpenWiki Update workflow runs on pushes to main outside documentation paths, daily at 08:00 UTC, and manual dispatch, with non-cancelling concurrency and contents/pull-request write permissions.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L28",
+          "version": "repo-lines-v1:sha256:175056d2c2a2767933cbb289110f9b7750fb33d0995026beb3c868c19c18363b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZTQ3ZmVmMmJkOGY5OTE5MWRlMzQzN2UyNWNiMTM2OGVlNzg1MWZkYzk4ZGMyN2UxZWJkMGQzOGZkZDdhMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5f1c058cd5147188219df5921898690",
+      "statement": "The workflow checks out full history, installs Node 22 plus openwiki 0.11.0, mermaid 11.16.0, and jsdom 29.1.1, then runs the update step with a local OpenCode proxy and low reasoning effort.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L29-L68",
+          "version": "repo-lines-v1:sha256:b45efff6769ac7b9d7074e4d15bfbf48590f84e22cc400ea818fc74575c52eed:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZDZjZjdkNDI4Y2E4MTE1ZmM0YmFiYjY4MDczOTAyMzMyN2E3YTlkOTE2M2Y3MDZhMjc2ODdkZDUxNmYzOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNThkOTUyNWIwMTE5Y2E2MmNjY2Q5OTFhYjhmZWY1N2I4N2YyZGM3OGE5YjQ1YmRkMTczNDUzZDAwZTIyZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNWE4OTI3NzBhZTRmNTMzM2ZkN2M5ZTEyZTBhNmJjNDViMjZiNWJiNzc1M2UwMzlkZjhlZDQ5Yzk3Yjk2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYmY4NTExNzQ4NDY3ZGJjOGQ2YTZhOWNkZTM3YjE5MWYyODNhMTc1ZmUzODIyNzM5OTI4N2I2ZTkxZTFhYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90a95d1cd1954796bcf5f17c035ac1b2",
+      "statement": "The update step has continue-on-error, starts the proxy, waits for health, runs openwiki code --update, then runs the README sync only if OpenWiki succeeds.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L47-L68",
+          "version": "repo-lines-v1:sha256:d6dc944856eedb924a1c463c14a56ea22672194e3704a58df099ef8c125bef9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwY2FjYTJlNTI4YjQ2NmM1ZDk5NjM2MjEzMzJlMDc0NGU2NmJhMTUyODllMWFkZGMwMGFhZDBjNDVmMmFjMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNThkOTUyNWIwMTE5Y2E2MmNjY2Q5OTFhYjhmZWY1N2I4N2YyZGM3OGE5YjQ1YmRkMTczNDUzZDAwZTIyZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MjU1ZDg3NjY2ZWEzZjBhNzRlYTg2MDkwMmRkYzMwMGI3YmVkMTcwYzM3NjZlZjM1N2I4NDhiOGY4OTQ3NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYmY4NTExNzQ4NDY3ZGJjOGQ2YTZhOWNkZTM3YjE5MWYyODNhMTc1ZmUzODIyNzM5OTI4N2I2ZTkxZTFhYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df6a9294cf38403286c5fc5738665c26",
+      "statement": "The workflow removes transient openwiki/.run.json, stages existing generated paths, opens or updates the openwiki/update PR without auto-merge, annotates its URL, and propagates documentation failure.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L70-L116",
+          "version": "repo-lines-v1:sha256:ce22e7fe1728d7f77885edc7f1d92364bf7bb952fc85391606ee2cf4dcb69fd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOGVmZjMyNzBmNTYyMjcxY2I2Yzg3MDVhOGE2NzIwNDU2YjRhMGZkZDU4NDJiNjJjYzJlMmU0MDI4MjQ0NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2ZGFmMDE2OTU2NDZmMmY1NDc0MzViMzI4ZTAzYjI1MWI2ZTI4MDY4YjRhNDRiZDMwZjdhMzg3MDM4NGQwMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3eead09b2619452c86e9426b6f75646d",
+      "statement": "The local OpenCode proxy listens on 127.0.0.1:43123 by default, exposes GET /health, strips /v1 before forwarding to OpenCode, and injects x-opencode-session as a documented shortcut.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/opencode-proxy.mjs#L1-L53",
+          "version": "repo-lines-v1:sha256:1bf3e38bd3a8ca9302fa79273896969e7892d5ef5fea590d06aa28755cb32274:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhODM3NzMyZmE5MjE0ZmU0MjM0YWFjM2E4MmY2Njc2ZTRiNzNkMzRkMDQxZmExODY2ODk2NzMxNDYzOGM2MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMWIwM2ZlN2I2NzNkNzEwZDlmMjljNWZhZGIwZDgyNDdkM2U1NzQyZjBjZWMwNmIzMGJiZWY1NmViMTRhODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1206d25a9036485494b51e159f4d796d",
+      "statement": "The README synchronization script requires OpenAI-compatible base URL and API key, defaults the model to deepseek-v4.1-flash, reads OpenWiki and project configuration sources, and requests chat completions at temperature 0.1.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/update-readme.mjs#L1-L98",
+          "version": "repo-lines-v1:sha256:3740f46bf6066038f8e9d4c83c9146af57e9f24d0b3037a4a5dadbe0986245c0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTM3ZWQ4MDNmYzIzNTkxODI4Mjk5NWY2MzI2Y2VmMmY2NjUwZGI3NDJhNzdhZDgzOTkzZmE1MDlhNzAxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNzM0OTJkODk0NmIxZDBmOWQ5YzA0YjcwNGE5MjBmMjRmODllZjdjN2Y3MzExYTg1OTlkMTBjN2Y2MzU4ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4YTExYTNiMDNkMDIxNmZhYTQ5Njk0ZjNmNDMzYjcxNTliM2QwOGIzMjQ0NTM2ZWU5NmFmMzczMGVmMDMwYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0eb6e56dfb54ee7a92b0ada33b83390",
+      "statement": "The README script validates the heading and all relative links, requires every OpenWiki page link exactly once, and writes README only when changed.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/update-readme.mjs#L100-L155",
+          "version": "repo-lines-v1:sha256:02d5a326585befb5a86c1f8322d275aef2030087e561b6d5cbfd21c7c9d3137e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMmQ1OWU4NDQ3YWJjZmM3NTE2MTQzMWEwYzFhNjdjZDkwM2Y5YjQ3ODY2NjQ0YWIwNzE1YmQzODFmNWZhNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZTVlNzlkODMxMzg1YTBmZTBjZDczYmY1NDRlMTQ0ZGUxMzllZTFmNDFmYzI2ZDMxZGRiMTA4ZTExNmU5ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d88ecfc50dd4b81b70455db9939427b",
+      "statement": "AGENTS.md instructs agents to use OpenWiki retrieval only for just-in-time context, treat source and tests as authoritative, and avoid hand-editing generated OpenWiki pages unless asked.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L16",
+          "version": "repo-lines-v1:sha256:3f65427f27766385406120665601b3866f854937467101977cfcd5ab695bd575:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMTgwZjljMTI2OTAzYmNjMzMxYWE5NTQ1NmU0OTQ0NGE3ZDRkMDExZThhMmE4M2Y1ZGM4NzAyMzkxODEyZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71ba6e6db4b54e28a63f9dcd42004c8f",
+      "statement": "The current README orients users to the project, development commands, Windows installable, Portainer deployment, and template origin.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L69",
+          "version": "repo-lines-v1:sha256:81481c62937746d4e64520ff824bec5cd1449fdbf1e653d5a824f17cbaf31522:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMTU5MjUzYTgyODJkZmFmMmIwMmU5NTJmNzkwNmQ2OTZlYzY5NTRlZDI4ZWI4NGRhNDgzNzQwMWEwNzNkMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YjRlZTk3NjI3MGViNzhkNDRiYjZiMTMyMDA1NjdhNmUzMGZhNmY4NGZiNWYyNGU1ZWM3NjJlYTBlNTVhNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T18:24:18.176Z"
+  }
+}
