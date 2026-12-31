@@ -137,8 +137,12 @@ function Ensure-Rust {
 	if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
 		throw 'Rustup is not available. Open a new PowerShell window and run npm run dev:windows again.'
 	}
-	& rustup toolchain install stable-x86_64-pc-windows-msvc
-	& rustup default stable-x86_64-pc-windows-msvc
+	try {
+		& rustup toolchain install stable-x86_64-pc-windows-msvc
+		& rustup default stable-x86_64-pc-windows-msvc
+	} catch {
+		Write-Host "Rustup could not update the toolchain: $($_.Exception.Message)"
+	}
 	$hostName = Get-RustHost (Join-Path $cargoBin 'rustc.exe')
 	if ($hostName -notlike '*windows-msvc') {
 		throw "The Rust compiler is still $hostName. This project needs the MSVC toolchain."
