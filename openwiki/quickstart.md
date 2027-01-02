@@ -1,11 +1,11 @@
 ---
 type: quickstart
 title: Quickstart
-description: Orientation to the Altec NOC dashboard, local development and test commands, toolchains, deployment targets, and the OpenWiki map.
+description: Orientation to the Altec NOC dashboard, its two deployment targets, prerequisites and toolchains, local development and test commands, integrations, and the OpenWiki map.
 tags: [quickstart, overview, development, deployment]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T18:24:18.176Z
+    at: 2027-01-02T15:15:09.894Z
 sources:
   - id: openwiki-source-7f4ca96c132c4dec9a7243fb
     resource: repo://.github/workflows/test-build.yml
@@ -13,8 +13,6 @@ sources:
     resource: repo://docker-compose.yml
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
-  - id: openwiki-source-38af7bdd34d817fbd3c29077
-    resource: repo://openspec/config.yaml
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
@@ -35,16 +33,18 @@ sources:
     resource: repo://src/lib/dashboard/types.ts
   - id: openwiki-source-42ded5d6bb36ce0a8b4157d3
     resource: repo://src/lib/endpoints.ts
-generated: { by: "pi", at: "2026-12-25T18:24:18.176Z" }
+  - id: openwiki-source-5e1b077422a94ae165e88e4e
+    resource: repo://vite.config.ts
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T15:15:09.894Z" }
 ---
 
-Altec Network Operations Center is an MSP NOC dashboard built on the [tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) template. It recreates the single-file dashboard in `reference/altec-noc-original.html` as a Svelte 5 + shadcn application with two deployment targets: a Windows-installable Tauri 2 desktop app and a static web build served by a Node config service in Docker/Portainer. The Tauri window title is Altec Network Operations Center.
+Altec Network Operations Center is an MSP NOC dashboard built on the [tauri2-svelte5-shadcn](https://github.com/alysonhower/tauri2-svelte5-shadcn) template. It recreates the single-file dashboard in `reference/altec-noc-original.html` as a Svelte 5 + shadcn application with two deployment targets: a Tauri 2 desktop app (Windows-installable primary target, with window title **Altec Network Operations Center**) and a Svelte web app served by the Node config service in `server/` for Docker/Portainer.
 
 ## Prerequisites
 
 - **Web development:** Node.js and npm (the repository pins `npm@11.16.0`; the Docker image uses Node 22 and CI uses Node 24). Browser-only work does not need the Windows compiler.
 - **Tauri desktop:** Rust stable (the Cargo manifest requires Rust 1.77.2 or newer), the platform Tauri prerequisites, and on Windows the MSVC Rust toolchain plus Visual C++ build tools. On Ubuntu, CI installs `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, and `patchelf`.
-- **Windows one-command setup:** `scripts/setup-windows.ps1` checks for Node, Rust, MSVC build tools, and WebView2 and can install missing prerequisites. `npm run dev:windows` runs the setup and starts the desktop app.
+- **Windows one-command setup:** `scripts/setup-windows.ps1` checks for npm, installs Node LTS, Rust up and the MSVC toolchain, and the Visual C++ build tools when missing, then runs `npm install`. `npm run dev:windows` runs the setup and starts the desktop app.
 
 ## Local development
 
@@ -90,7 +90,7 @@ The test suites and CI details are described in [Build, Test, and Release Workfl
 ## Build, deploy, and release
 
 - **Windows desktop:** `npm run tauri build` produces the Windows bundles locally. Pushing a `v*.*.*` tag runs `.github/workflows/release.yml`, which validates version metadata, builds macOS/Ubuntu/Windows assets, and publishes the draft GitHub release containing the Windows NSIS and MSI installers.
-- **Portainer / Docker web:** `docker compose up -d --build`, then open `http://localhost:8080`. Docker Compose maps host port `8080` to container port `80` and mounts `./noc-config` to `/config`. The container runs the config service with `CONFIG_DIR=/config` and `PORT=80` and serves the built frontend. Dashboard YAML and logo state persist in `noc-config/`.
+- **Portainer / Docker web:** `docker compose up -d --build`, then open `http://localhost:8080`. Docker Compose maps host port `8080` to container port `80` and mounts `./noc-config` to `/config`. The container runs the config service with `CONFIG_DIR=/config`, `STATIC_DIR=/app/dist`, and `PORT=80`, serving the built frontend and the API. Dashboard YAML and logo state persist in `noc-config/`.
 - **Dashboard configuration:** boards, rotation, poll schedule, branding, and feeds are stored in `noc-config/dashboard.yaml`. The Settings panel and that file stay synchronized.
 
 ## Integrations and screens

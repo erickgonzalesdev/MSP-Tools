@@ -4,7 +4,7 @@ okf_version: "0.3"
 
 # Files
 
-- [Quickstart](quickstart.md) - Orientation to the Altec NOC dashboard, local development and test commands, toolchains, deployment targets, and the OpenWiki map.
+- [Quickstart](quickstart.md) - Orientation to the Altec NOC dashboard, its two deployment targets, prerequisites and toolchains, local development and test commands, integrations, and the OpenWiki map.
 
 # Directories
 
